@@ -1,0 +1,109 @@
+---
+import '@fontsource-variable/archivo/standard.css';
+import '../styles/global.css';
+import archivoLatin from '@fontsource-variable/archivo/files/archivo-latin-standard-normal.woff2?url';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { abs, agencyNode, websiteNode, webPageNode, breadcrumbNode, type Crumb } from '../lib/seo';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Ruta canónica con barra final */
+  path: string;
+  ogImage?: string;
+  ogImageAlt?: string;
+  ogType?: 'website' | 'article';
+  pageType?: string;
+  schema?: Record<string, unknown>[];
+  /** Migas sin «Inicio» (se añade sola) */
+  crumbs?: Crumb[];
+  noindex?: boolean;
+  preload?: { href: string; imagesrcset?: string; imagesizes?: string }[];
+}
+
+const {
+  title,
+  description,
+  path,
+  ogImage = '/og/mugaire.jpg',
+  ogImageAlt = 'Salón preparado por Mugaire con home staging',
+  ogType = 'website',
+  pageType = 'WebPage',
+  schema = [],
+  crumbs,
+  noindex = false,
+  preload = [],
+} = Astro.props;
+
+const canonical = abs(path);
+const fullCrumbs: Crumb[] | undefined = crumbs ? [{ name: 'Inicio', path: '/' }, ...crumbs] : undefined;
+const graph = [
+  agencyNode(),
+  websiteNode(),
+  webPageNode({ path, name: title, description, type: pageType, image: ogImage, hasBreadcrumb: Boolean(fullCrumbs) }),
+  ...(fullCrumbs ? [breadcrumbNode(path, fullCrumbs)] : []),
+  ...schema,
+];
+const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex, follow" /> : <meta name="robots" content="index, follow, max-image-preview:large" />}
+    {!noindex && <link rel="canonical" href={canonical} />}
+    <meta name="theme-color" content="#0c0b0a" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="preload" href={archivoLatin} as="font" type="font/woff2" crossorigin />
+    {preload.map((p) => <link rel="preload" as="image" href={p.href} imagesrcset={p.imagesrcset} imagesizes={p.imagesizes} fetchpriority="high" />)}
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content="Mugaire" />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={abs(ogImage)} />
+    <meta property="og:image:alt" content={ogImageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    {!noindex && <script type="application/ld+json" set:html={jsonLd} />}
+    <slot name="head" />
+  </head>
+  <body>
+    <Fragment set:html={`<!--
+THESIS: Cada casa que prepara Mugaire se estrena. La web es un cine de versión original: la sala a oscuras proyecta la casa y el programa de mano explica lo práctico. Rechaza la foto de salón con buscador y rejilla de tarjetas, y el lujo oscuro con dorados.
+OWN-WORLD: Sala #0C0B0A, luz y papel #F2EEE7, lino #E1DCD6 como telón. Fotos reales en pantalla panorámica, con cámara hecha de la propia foto. Archivo extendida titula; estrecha en versales acredita. El botón es un bloque que se invierte. Sin degradados, cristal ni sombras.
+STORY: El propietario ve una casa preparada como un estreno, entiende que Mugaire la prepara antes de venderla, lee las críticas de quien ya vendió y pide una valoración.
+FIRST VIEWPORT: La pantalla se abre sobre el salón preparado, a todo el ancho y en panorámico; al pie, créditos reales (Basauri · 4,8 en Google · abierto ahora). Debajo, en negro, el título en Archivo extendida y, a su lado, «Valorar mi casa».
+FORM: La sala y su programa. Candidata 7 de 7, clave a92258ce.
+FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, and DESIGN.md
+-->`} />
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+    <Header />
+    <main id="contenido" tabindex="-1">
+      {fullCrumbs && <Breadcrumbs crumbs={fullCrumbs} />}
+      <slot />
+    </main>
+    <Footer />
+    <script>
+      import '../scripts/site.ts';
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  main:focus {
+    outline: none;
+  }
+</style>

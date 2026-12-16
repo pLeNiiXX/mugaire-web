@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+---
+<Base title="Página no encontrada | Mugaire" description="Esta página no existe o ha cambiado de sitio." path="/404/" noindex>
+  <section class="page-hero wrap" aria-labelledby="h1">
+    <h1 id="h1">Esta estancia no está en el plano</h1>
+    <p class="lede">La página que buscas no existe o ha cambiado de sitio. Quizá te sirva alguna de estas:</p>
+    <ul class="links">
+      <li><a class="link-arrow" href="/propiedades/">Pisos en venta <Icon name="arrow" /></a></li>
+      <li><a class="link-arrow" href="/home-staging/">Home staging <Icon name="arrow" /></a></li>
+      <li><a class="link-arrow" href="/valorar-vivienda/">Valorar mi casa <Icon name="arrow" /></a></li>
+      <li><a class="link-arrow" href="/contacto/">Contacto <Icon name="arrow" /></a></li>
+    </ul>
+  </section>
+</Base>
+<style>
+  .links {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 0.8rem;
+  }
+</style>

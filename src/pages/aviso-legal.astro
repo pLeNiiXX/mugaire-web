@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import { business } from '../data/site';
+const path = '/aviso-legal/';
+---
+<Base title="Aviso legal | Mugaire" description="Datos identificativos de MUGAIRE REAL ESTATE SL, titular de esta web, y condiciones de uso." path={path} crumbs={[{ name: 'Aviso legal', path }]}>
+  <section class="page-hero wrap" aria-labelledby="h1">
+    <h1 id="h1">Aviso legal</h1>
+  </section>
+  <section class="section section--tight border-top">
+    <div class="wrap prose">
+      <h2>Quién está detrás de esta web</h2>
+      <p>En cumplimiento del artículo 10 de la Ley 34/2002, de servicios de la sociedad de la información y de comercio electrónico (LSSI-CE), estos son los datos del titular:</p>
+      <ul>
+        <li><strong>Denominación social:</strong> {business.legalName} (antes SERVIFINCAS BILBAO SL)</li>
+        <li><strong>Nombre comercial:</strong> {business.name}</li>
+        <li><strong>CIF:</strong> {business.cif}</li>
+        <li><strong>Domicilio:</strong> {business.street}, {business.postalCode} {business.locality} ({business.region})</li>
+        <li><strong>Email:</strong> <a href={`mailto:${business.email}`}>{business.email}</a> · <strong>Teléfono:</strong> {business.phone}</li>
+        <li><strong>Registro Mercantil de Bizkaia:</strong> hoja BI-78817.</li>
+      </ul>
+      <p>La actividad de intermediación inmobiliaria no requiere autorización administrativa previa en el País Vasco.</p>
+      <h2>Uso de la web</h2>
+      <p>Esta web informa sobre los servicios de Mugaire y sobre las viviendas que tenemos a la venta. La información de cada vivienda (superficies, características, calificación energética) procede de su documentación y puede cambiar. Antes de reservar, te la confirmamos por escrito.</p>
+      <p>Las guías tienen carácter informativo y no sustituyen el asesoramiento de un profesional.</p>
+      <h2>Propiedad intelectual</h2>
+      <p>Los textos, las fotografías de las viviendas, los planos y la marca Mugaire pertenecen a {business.legalName} o se usan con permiso de sus titulares. El plano de situación usa datos de © colaboradores de OpenStreetMap, con licencia ODbL.</p>
+      <h2>Enlaces externos</h2>
+      <p>Enlazamos a fuentes oficiales y a portales inmobiliarios. No somos responsables de su contenido.</p>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,45 @@
+---
+/** Tira de datos única: la misma etiqueta, en el mismo orden, para todas las propiedades. */
+interface Props {
+  zone: string;
+  m2: number;
+  rooms: number;
+  floor: string;
+  price: number;
+  reference?: string;
+  compact?: boolean;
+}
+const { zone, m2, rooms, floor, price, reference, compact = false } = Astro.props;
+const eur = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 0, useGrouping: 'always' }).format(price);
+---
+<dl class:list={['strip', { 'strip--compact': compact }]}>
+  <div><dt>Zona</dt><dd>{zone}</dd></div>
+  <div><dt>Superficie</dt><dd>{m2}&nbsp;m²</dd></div>
+  <div><dt>Hab.</dt><dd>{rooms}</dd></div>
+  {!compact && <div><dt>Planta</dt><dd>{floor}</dd></div>}
+  <div><dt>Precio</dt><dd>{eur}&nbsp;€</dd></div>
+  {reference && !compact && <div><dt>Ref.</dt><dd>{reference}</dd></div>}
+</dl>
+<style>
+  .strip--compact {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .strip--compact > div {
+    min-width: 0;
+    padding: 0.5rem 0.6rem 0.55rem;
+  }
+  .strip--compact > div:first-child {
+    grid-column: 1 / -1;
+    padding-left: 0;
+    border-bottom: var(--line) solid var(--rule);
+  }
+  .strip--compact > div:nth-child(2) {
+    border-left: 0;
+    padding-left: 0;
+  }
+  .strip--compact dd {
+    font-size: var(--step--1);
+    white-space: normal;
+  }
+</style>

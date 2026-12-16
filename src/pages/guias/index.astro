@@ -1,0 +1,111 @@
+---
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import CtaValoracion from '../../components/CtaValoracion.astro';
+import { abs } from '../../lib/seo';
+
+const path = '/guias/';
+const title = 'Guías para vender tu piso en Bizkaia | Mugaire';
+const description = 'Documentos, impuestos, honorarios, valoración y cómo preparar tu casa: guías para vender un piso en Basauri, Bilbao y Bizkaia, con fuentes oficiales.';
+const guias = (await getCollection('guias')).sort((a, b) => a.data.order - b.data.order);
+const fmt = (d: Date) => new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'long', year: 'numeric' }).format(d);
+const itemList = {
+  '@type': 'ItemList',
+  '@id': `${abs(path)}#lista`,
+  itemListElement: guias.map((g, i) => ({ '@type': 'ListItem', position: i + 1, url: abs(`/guias/${g.id}/`), name: g.data.title })),
+};
+---
+<Base title={title} description={description} path={path} pageType="CollectionPage" crumbs={[{ name: 'Guías', path }]} schema={[itemList]}>
+  <section class="page-hero wrap" aria-labelledby="h1">
+    <h1 id="h1">Antes de vender, lee esto</h1>
+    <p class="lede">Lo que nos preguntan en la oficina, escrito con calma. Las guías de normativa llevan enlazada su fuente oficial y la fecha en que la consultamos.</p>
+  </section>
+
+  <section class="section section--tight border-top" aria-label="Guías">
+    <div class="wrap">
+      <ol class="g-list" role="list">
+        {guias.map((g, i) => (
+          <li>
+            <a href={`/guias/${g.id}/`}>
+              <span class="g-n num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <span class="g-body">
+                <span class="g-t">{g.data.title}</span>
+                <span class="g-d">{g.data.excerpt}</span>
+                <span class="label num">{g.data.readingMinutes} min · Actualizada el {fmt(g.data.updated)}</span>
+              </span>
+              <span class="g-img">
+                <Image src={g.data.cover} alt="" widths={[320, 520]} sizes="(min-width: 64rem) 22vw, 40vw" />
+              </span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <CtaValoracion />
+</Base>
+
+<style>
+  .g-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    border-top: var(--line) solid var(--rule-strong);
+  }
+  .g-list a {
+    display: grid;
+    grid-template-columns: 3rem 1fr;
+    gap: var(--s-4) var(--s-5);
+    padding: var(--s-6) 0;
+    border-bottom: var(--line) solid var(--rule);
+    text-decoration: none;
+    align-items: start;
+  }
+  @media (min-width: 48rem) {
+    .g-list a {
+      grid-template-columns: 4rem minmax(0, 1fr) minmax(0, 16rem);
+    }
+  }
+  .g-n {
+    font-family: var(--sans);
+    font-size: var(--step-3);
+    line-height: 1;
+  }
+  .g-body {
+    display: grid;
+    gap: 0.6rem;
+  }
+  .g-t {
+    font-family: var(--sans);
+    font-size: var(--step-3);
+    line-height: 1.08;
+    letter-spacing: -0.01em;
+    max-width: 24ch;
+  }
+  .g-list a:hover .g-t {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.16em;
+  }
+  .g-d {
+    color: var(--fg-2);
+    max-width: 58ch;
+  }
+  .g-img {
+    display: none;
+  }
+  @media (min-width: 48rem) {
+    .g-img {
+      display: block;
+      aspect-ratio: 4 / 3;
+      overflow: hidden;
+    }
+    .g-img :global(img) {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+</style>

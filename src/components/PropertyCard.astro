@@ -1,0 +1,155 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import DataStrip from './DataStrip.astro';
+import Cartel from './Cartel.astro';
+interface Props {
+  entry: CollectionEntry<'propiedades'>;
+  headingLevel?: 'h2' | 'h3';
+  eager?: boolean;
+  /** «fotograma»: para el rollo de la portada · «estreno»: una casa por fila, en panorámico, para la cartelera */
+  variant?: 'tarjeta' | 'fotograma' | 'estreno';
+}
+const { entry, headingLevel = 'h3', eager = false, variant = 'tarjeta' } = Astro.props;
+const d = entry.data;
+const href = `/propiedades/${entry.id}/`;
+const H = headingLevel;
+const sizes = variant === 'estreno' ? '(min-width: 94rem) 1400px, 100vw' : variant === 'fotograma' ? '(min-width: 64rem) 38vw, 84vw' : '(min-width: 64rem) 30vw, (min-width: 40rem) 46vw, 92vw';
+---
+{variant === 'estreno' ? (
+<article class="card card--estreno">
+  <a class="card-link estreno-foto" href={href} tabindex="-1" aria-hidden="true">
+    <div class="card-photo obturador" style={`view-transition-name: foto-${entry.id}`}>
+      <Image src={d.cover} alt="" widths={[640, 960, 1400, 1920]} sizes={sizes} loading={eager ? 'eager' : 'lazy'} />
+      {d.previousPrice && <span class="badge label">Precio rebajado</span>}
+    </div>
+  </a>
+  <div class="estreno-info">
+    <H class="card-title"><a href={href}>{d.title}</a></H>
+    <div class="estreno-datos">
+      <Cartel reference={d.reference} hasPlan={d.hasPlan} />
+      <DataStrip zone={`${d.neighborhood}, ${d.locality}`} m2={d.m2} rooms={d.rooms} floor={d.floor} price={d.price} compact />
+    </div>
+  </div>
+</article>
+) : (
+<article class:list={['card', `card--${variant}`]}>
+  <a class="card-link" href={href}>
+    <div class="card-photo" style={`view-transition-name: foto-${entry.id}`}>
+      <Image src={d.cover} alt={d.gallery[0]?.alt ?? d.title} widths={[420, 640, 900, 1200]} sizes={sizes} loading={eager ? 'eager' : 'lazy'} />
+      {d.previousPrice && <span class="badge label">Precio rebajado</span>}
+    </div>
+    <H class="card-title">{d.title}</H>
+  </a>
+  {variant !== 'tarjeta' && <Cartel reference={d.reference} compact />}
+  <DataStrip zone={`${d.neighborhood}, ${d.locality}`} m2={d.m2} rooms={d.rooms} floor={d.floor} price={d.price} compact />
+</article>
+)}
+<style>
+  .card {
+    display: grid;
+    gap: var(--s-4);
+    align-content: start;
+  }
+  .card-link {
+    display: grid;
+    gap: var(--s-4);
+    text-decoration: none;
+  }
+  .card-photo {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: var(--bg-2);
+  }
+  .card--fotograma .card-photo {
+    aspect-ratio: 16 / 10;
+  }
+  .card-photo :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 1.1s var(--ease-out);
+  }
+  .card-link:hover .card-photo :global(img) {
+    transform: scale(1.04);
+  }
+  /* al pasar, la foto se enmarca como en la moviola */
+  .card-photo::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    box-shadow: inset 0 0 0 0 var(--bg);
+    transition: box-shadow 0.5s var(--ease-out);
+    pointer-events: none;
+  }
+  .card-link:hover .card-photo::after {
+    box-shadow: inset 0 0 0 0.6rem var(--bg);
+  }
+  .card-title {
+    font-size: var(--step-1);
+    font-stretch: 108%;
+    font-weight: 620;
+    line-height: 1.15;
+    letter-spacing: -0.012em;
+    text-wrap: balance;
+  }
+  .card--fotograma .card-title {
+    font-size: var(--step-2);
+  }
+  .card-link:hover .card-title {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+  }
+  /* la cartelera: una casa por fila, en panorámico */
+  .card--estreno {
+    gap: var(--s-5);
+  }
+  .card--estreno .card-photo {
+    aspect-ratio: 16 / 9;
+  }
+  @media (min-width: 48rem) {
+    .card--estreno .card-photo {
+      aspect-ratio: 21 / 9;
+    }
+  }
+  .estreno-info {
+    display: grid;
+    gap: var(--s-5);
+  }
+  @media (min-width: 64rem) {
+    .estreno-info {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--s-8);
+      align-items: start;
+    }
+  }
+  .card--estreno .card-title {
+    font-size: var(--step-3);
+    font-stretch: var(--wide);
+    font-weight: 650;
+    letter-spacing: -0.022em;
+    line-height: 1.02;
+  }
+  .card--estreno .card-title a {
+    text-decoration: none;
+  }
+  .card--estreno .card-title a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.14em;
+  }
+  .estreno-datos {
+    display: grid;
+    gap: var(--s-4);
+  }
+  .badge {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    padding: 0.45rem 0.7rem;
+    background: var(--bg);
+    color: var(--fg);
+  }
+</style>

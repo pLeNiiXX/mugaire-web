@@ -1,0 +1,90 @@
+---
+/**
+ * Calificación energética con su escala visible (RD 390/2021, arts. 15.2 y 17.3; Decreto 25/2019 de Euskadi, art. 34.2).
+ * Si falta un dato, se dice; nunca se inventa.
+ */
+interface Props {
+  consumption?: string;
+  consumptionValue?: number;
+  emissions?: string;
+  emissionsValue?: number;
+}
+const { consumption, consumptionValue, emissions, emissionsValue } = Astro.props;
+const scale = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
+const shades: Record<string, string> = { A: '#2f5d3a', B: '#4a7a3f', C: '#86a343', D: '#d6c83c', E: '#e0a33a', F: '#d4692f', G: '#b8342a' };
+// letra de la calificación activa: blanco sobre A, B y G; tinta sobre C–F (contraste de 5:1 o más en todas)
+const onDark = new Set(['A', 'B', 'G']);
+const rows = [
+  { label: 'Consumo', letter: consumption, value: consumptionValue ? `${consumptionValue} kWh/m²·año` : undefined },
+  { label: 'Emisiones', letter: emissions, value: emissionsValue ? `${emissionsValue} kg CO₂/m²·año` : undefined },
+];
+---
+<figure class="energy">
+  <figcaption class="label">Certificado de eficiencia energética</figcaption>
+  {rows.map((r) => (
+    <div class="energy-row">
+      <span class="energy-name">{r.label}</span>
+      <ol class="scale" aria-label={`Escala de la A a la G. ${r.letter ? `Calificación: ${r.letter}` : 'Calificación pendiente'}`}>
+        {scale.map((s) => (
+          <li class:list={{ on: s === r.letter }} style={`--c:${shades[s]};--t:${onDark.has(s) ? '#fff' : 'var(--fg)'}`} aria-current={s === r.letter ? 'true' : undefined}>
+            <span>{s}</span>
+          </li>
+        ))}
+      </ol>
+      <span class="energy-value num">{r.letter ? (r.value ?? `Letra ${r.letter}`) : 'Dato pendiente de confirmar'}</span>
+    </div>
+  ))}
+  <p class="energy-note">El número de registro del certificado se facilita a quien lo pida. <a href="/propiedades/#certificado-energetico">Qué es y para qué sirve</a>.</p>
+</figure>
+
+<style>
+  .energy {
+    display: grid;
+    gap: 0.7rem;
+    padding: var(--s-5);
+    border: var(--line) solid var(--rule-strong);
+  }
+  .energy-row {
+    display: grid;
+    grid-template-columns: 6rem 1fr;
+    gap: 0.3rem 1rem;
+    align-items: center;
+  }
+  .energy-name {
+    font-size: var(--step--1);
+    font-weight: 560;
+  }
+  .scale {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 2px;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .scale li {
+    height: 1.7rem;
+    display: grid;
+    place-items: center;
+    background: color-mix(in srgb, var(--c) 22%, var(--bg));
+    color: var(--fg-2);
+    font-size: 0.72rem;
+    font-weight: 600;
+  }
+  .scale li.on {
+    background: var(--c);
+    color: var(--t);
+    outline: 2px solid var(--fg);
+    outline-offset: 1px;
+    z-index: 1;
+  }
+  .energy-value {
+    grid-column: 2;
+    font-size: var(--step--1);
+    color: var(--fg-2);
+  }
+  .energy-note {
+    font-size: var(--step--1);
+    color: var(--fg-2);
+  }
+</style>

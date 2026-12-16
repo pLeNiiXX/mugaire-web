@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import { business } from '../data/site';
+const path = '/privacidad/';
+---
+<Base title="Política de privacidad | Mugaire" description="Cómo trata MUGAIRE REAL ESTATE SL los datos que nos dejas en los formularios de valoración, visita y contacto, y cómo ejercer tus derechos." path={path} crumbs={[{ name: 'Privacidad', path }]}>
+  <section class="page-hero wrap" aria-labelledby="h1">
+    <h1 id="h1">Política de privacidad</h1>
+    <p class="lede">Solo pedimos los datos necesarios para contestarte y no los usamos para nada más.</p>
+  </section>
+  <section class="section section--tight border-top">
+    <div class="wrap prose">
+      <h2>Responsable</h2>
+      <p>{business.legalName}, CIF {business.cif}, {business.street}, {business.postalCode} {business.locality}. Email: <a href={`mailto:${business.email}`}>{business.email}</a>. Teléfono: {business.phone}.</p>
+      <h2>Qué datos tratamos y para qué</h2>
+      <ul>
+        <li><strong>Formulario de valoración:</strong> tus datos de contacto y los de la vivienda, para llamarte y organizar la visita de valoración.</li>
+        <li><strong>Formulario de visita:</strong> tus datos de contacto, para enseñarte la vivienda que te interesa.</li>
+        <li><strong>Formulario de contacto:</strong> tus datos de contacto y tu mensaje, para responderte.</li>
+      </ul>
+      <p>No elaboramos perfiles ni tomamos decisiones automatizadas.</p>
+      <h2>Base legal</h2>
+      <p>Tu consentimiento, que das al marcar la casilla del formulario y que puedes retirar cuando quieras. Si llegamos a firmar un encargo o una compraventa, la base pasa a ser la ejecución de ese contrato.</p>
+      <h2>Cuánto tiempo los guardamos</h2>
+      <p>El tiempo necesario para atender tu petición. Si no se convierte en un encargo, los borramos pasado un año. Si hay contrato, durante los plazos que exige la ley.</p>
+      <h2>Destinatarios</h2>
+      <p>No cedemos tus datos a terceros, salvo obligación legal. El servicio que recibe los formularios actúa como encargado del tratamiento.</p>
+      <h2>Tus derechos</h2>
+      <p>Puedes pedir acceso, rectificación, supresión, oposición, limitación y portabilidad escribiendo a <a href={`mailto:${business.email}`}>{business.email}</a>. Si crees que no hemos atendido bien tu petición, puedes reclamar ante la <a href="https://www.aepd.es/" rel="noopener" target="_blank">Agencia Española de Protección de Datos</a>.</p>
+    </div>
+  </section>
+</Base>

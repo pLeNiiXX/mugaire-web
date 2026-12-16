@@ -1,0 +1,142 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import CtaValoracion from '../components/CtaValoracion.astro';
+import Pantalla from '../components/Pantalla.astro';
+import Icon from '../components/Icon.astro';
+import socias from '../assets/fotos/socias.jpg';
+import fachada from '../assets/fotos/fachada.jpg';
+import cojin from '../assets/fotos/cojin-monograma.jpg';
+import { business } from '../data/site';
+
+const path = '/sobre-mugaire/';
+const title = 'Quiénes somos | Mugaire, inmobiliaria en Basauri';
+const description = 'Somos Mugaire, antes Servifincas Bilbao: una inmobiliaria pequeña de Basauri, llevada por mujeres, que prepara cada casa antes de venderla.';
+
+const resenas = [
+  { q: 'Nos gustó tanto la forma de trabajar que tiene, como cuida cada detalle, la cercanía y el buen trato, que decidimos vender el nuestro con ella también.', a: 'Patricia R.' },
+  { q: 'Está en Basauri elevando y prestigiando el nivel comercial del pueblo.', a: 'Ana María U.' },
+  { q: 'Es una forma diferente de vender.', a: 'Josune S.' },
+  { q: 'Los pequeños detalles también cuentan.', a: 'Olatz A.' },
+];
+---
+<Base title={title} description={description} path={path} pageType="AboutPage" crumbs={[{ name: 'Nosotras', path }]} ogImage="/og/mugaire-socias.jpg" ogImageAlt="Las dos socias de Mugaire">
+  <Pantalla src={socias} alt="Retrato en blanco y negro de las dos socias de Mugaire" labelledby="h1" position="50% 24%">
+    <Fragment slot="creditos">Las socias de Mugaire<span class="sep" aria-hidden="true">·</span>Basauri</Fragment>
+    <h1 id="h1">Una inmobiliaria pequeña, a propósito</h1>
+    <div class="pantalla-lado">
+      <p class="lede">
+        Somos dos, trabajamos en Basauri y preferimos llevar pocas casas bien que muchas a medias. Quien te enseña la casa es quien la ha preparado y quien te acompaña hasta la notaría.
+      </p>
+    </div>
+  </Pantalla>
+
+  <section class="section" aria-labelledby="historia">
+    <div class="wrap split">
+      <div class="split-head">
+        <h2 id="historia">De Servifincas a Mugaire</h2>
+      </div>
+      <div class="prose">
+        <p>Durante años fuimos Servifincas Bilbao, y muchos de nuestros clientes todavía nos llaman así. Vendíamos y alquilábamos casas como tantas agencias, hasta que nos dimos cuenta de que lo que marcaba la diferencia pasaba antes de la primera visita: cómo se preparaba la casa.</p>
+        <p>Por eso cambiamos de nombre y de forma de trabajar. Mugaire es una inmobiliaria con <a href="/home-staging/">home staging</a> propio: primero preparamos la casa, después la enseñamos. Así es nuestro <a href="/vender-piso-basauri/">método de venta</a>.</p>
+        <p>En nuestras reseñas se repite una palabra: detalle. Nos dejáis las llaves de vuestra casa sin apenas conocernos, y eso se cuida.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--lino" aria-labelledby="forma">
+    <div class="wrap split">
+      <div class="split-head">
+        <h2 id="forma">Cómo trabajamos</h2>
+      </div>
+      <ul class="rule-list rule-list--2" role="list">
+        <li><h3>Pocas casas, bien llevadas</h3><p>Cada casa tiene a una persona detrás que la conoce de memoria: sus metros, su luz, sus vecinos.</p></li>
+        <li><h3>Primero, preparar</h3><p>Antes de las fotos, la casa se despeja, se ordena y se viste. Es lo que más cambia la primera impresión.</p></li>
+        <li><h3>Todo por escrito</h3><p>Lo que hacemos, lo que cobramos y el estado de la casa. Sin sorpresas en la notaría.</p></li>
+        <li><h3>Cerca, de verdad</h3><p>Contestamos el teléfono y los mensajes, también cuando la duda llega a deshora. Vender una casa no entiende de horarios.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section border-top" aria-labelledby="oficina">
+    <div class="wrap split split--even">
+      <figure class="oficina-foto obturador">
+        <Image src={fachada} alt="Fachada de la oficina de Mugaire: toldo de lino con el logo, puerta de cristal y plantas" widths={[480, 800, 1200]} sizes="(min-width: 64rem) 45vw, 100vw" />
+      </figure>
+      <div class="split-head">
+        <h2 id="oficina">La oficina</h2>
+        <p>Estamos en {business.street}, en Arizgoiti (Basauri), a un par de minutos a pie de la salida Nagusia del metro de Ariz. La reconocerás por el toldo de lino.</p>
+        <p>Tiene aseo adaptado, y te atendemos en castellano y en euskera: <span lang="eu">euskaraz ere bai</span>.</p>
+        <p><a class="link-arrow" href="/contacto/">Horario y cómo llegar <Icon name="arrow" /></a></p>
+        <figure class="cojin">
+          <Image src={cojin} alt="Cojín de lino con el monograma de Mugaire bordado" widths={[360, 600]} sizes="(min-width: 64rem) 20vw, 60vw" />
+          <figcaption class="meta">Nuestro monograma, bordado en lino.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--sala" aria-labelledby="dicen">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="dicen">Lo que dicen de nosotras</h2>
+        <p>{business.rating.value} de media en Google, con {business.rating.count} reseñas. <a href={business.googleReviews} rel="noopener" target="_blank">Leerlas todas</a>.</p>
+      </div>
+      <ul class="dicen">
+        {resenas.map((r) => (
+          <li>
+            <blockquote><p>«{r.q}»</p></blockquote>
+            <p class="meta">{r.a} · reseña en Google</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <CtaValoracion title="¿Hablamos de tu casa?" text="Pásate por la oficina, llámanos o déjanos tus datos: vamos a verla y te decimos qué haríamos con ella." />
+</Base>
+
+<style>
+  .oficina-foto {
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    background: var(--bg-2);
+  }
+  .oficina-foto :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .cojin {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: var(--s-5);
+    max-width: 16rem;
+  }
+  .cojin :global(img) {
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+  }
+  .dicen {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+    border-top: var(--line) solid var(--rule-strong);
+  }
+  .dicen li {
+    display: grid;
+    gap: 0.6rem;
+    align-content: space-between;
+    padding: var(--s-6) var(--s-6) var(--s-6) 0;
+    border-bottom: var(--line) solid var(--rule);
+  }
+  .dicen blockquote p {
+    font-size: var(--step-2);
+    font-stretch: 106%;
+    font-weight: 430;
+    letter-spacing: -0.012em;
+    line-height: 1.22;
+  }
+</style>

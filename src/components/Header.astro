@@ -1,0 +1,302 @@
+---
+import Wordmark from './Wordmark.astro';
+import Icon from './Icon.astro';
+import { nav, business, telHref, hoursText } from '../data/site';
+
+const path = Astro.url.pathname;
+const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+---
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/" aria-label="Mugaire Real Estate & Home Staging, inicio">
+      <Wordmark title="Mugaire" />
+      <span class="brand-sub" aria-hidden="true">Real Estate &amp; Home Staging</span>
+    </a>
+
+    <nav class="nav-desktop" aria-label="Principal">
+      <ul>
+        {nav.map((item) => (
+          <li>
+            <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="header-actions">
+      <p class="status" data-office-status>
+        <span class="dot" aria-hidden="true"></span>
+        <span data-office-text>{hoursText[0].days}, {hoursText[0].time}</span>
+      </p>
+      <a class="btn btn--sm cta-desktop" href="/valorar-vivienda/">Valorar mi casa</a>
+      <button class="menu-btn" type="button" data-menu-toggle aria-expanded="false" aria-controls="menu-movil">
+        <span class="menu-lines" aria-hidden="true"></span>
+        <span>Menú</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="menu-movil" class="menu-panel" hidden data-lenis-prevent>
+    <nav class="wrap" aria-label="Principal (móvil)">
+      <ul class="menu-list">
+        {nav.map((item, i) => (
+          <li style={`--i:${i}`}>
+            <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a>
+          </li>
+        ))}
+      </ul>
+      <div class="menu-foot">
+        <a class="btn" href="/valorar-vivienda/">Valorar mi casa <Icon name="arrow" class="arrow" /></a>
+        <a class="menu-tel" href={telHref}><Icon name="phone" /> <span class="num">{business.phone}</span></a>
+        <p class="status" data-office-status>
+          <span class="dot" aria-hidden="true"></span>
+          <span data-office-text>{hoursText[0].days}, {hoursText[0].time}</span>
+        </p>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--c-sala);
+    color: var(--c-luz);
+    border-bottom: var(--line) solid transparent;
+    view-transition-name: cabecera;
+  }
+  /* la línea de la cabecera aparece al empezar a bajar */
+  @supports (animation-timeline: scroll()) {
+    .site-header {
+      animation-name: cabecera-linea;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-duration: auto;
+      animation-timeline: scroll(root);
+      animation-range: 0 120px;
+    }
+  }
+  @keyframes cabecera-linea {
+    to {
+      border-bottom-color: rgb(242 238 231 / 0.16);
+    }
+  }
+  .header-inner {
+    display: flex;
+    align-items: center;
+    gap: var(--s-6);
+    min-height: var(--header-h);
+  }
+  .brand {
+    display: grid;
+    gap: 0.3rem;
+    text-decoration: none;
+    color: var(--c-luz);
+    flex: none;
+  }
+  .brand :global(.wordmark) {
+    height: 1.05rem;
+  }
+  .brand-sub {
+    font-stretch: var(--narrow);
+    font-weight: 540;
+    font-size: 0.6rem;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: #9b9893;
+  }
+  .nav-desktop {
+    display: none;
+    margin-left: auto;
+  }
+  .nav-desktop ul {
+    display: flex;
+    gap: clamp(1rem, 1.6vw, 2rem);
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .nav-desktop a {
+    position: relative;
+    display: inline-block;
+    font-size: 0.9rem;
+    font-weight: 500;
+    font-stretch: 104%;
+    color: #bfbcb6;
+    text-decoration: none;
+    padding-block: 0.4rem;
+    transition: color 0.3s var(--ease-out);
+  }
+  .nav-desktop a::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0.1rem;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.45s var(--ease-out);
+  }
+  .nav-desktop a:hover,
+  .nav-desktop a[aria-current='page'] {
+    color: var(--c-luz);
+  }
+  .nav-desktop a:hover::after,
+  .nav-desktop a[aria-current='page']::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--s-4);
+    margin-left: auto;
+  }
+  .status {
+    display: none;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: var(--step--2);
+    font-stretch: 90%;
+    color: #bfbcb6;
+    white-space: nowrap;
+  }
+  .dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    border: 1px solid #9b9893;
+    flex: none;
+  }
+  [data-open='true'] .dot {
+    background: #9fb58c;
+    border-color: #9fb58c;
+  }
+  [data-open='true'] [data-office-text] {
+    color: #9fb58c;
+    font-weight: 560;
+  }
+  .btn--sm {
+    min-height: 2.75rem;
+    padding: 0.55rem 1.15rem;
+  }
+  .cta-desktop {
+    display: none;
+  }
+  .menu-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 1rem;
+    background: transparent;
+    color: var(--c-luz);
+    border: var(--line) solid rgb(242 238 231 / 0.5);
+    border-radius: 0;
+    font-size: var(--step--1);
+    font-weight: 600;
+    transition: background-color 0.3s var(--ease-out), color 0.3s var(--ease-out);
+  }
+  .menu-btn:hover,
+  .menu-btn[aria-expanded='true'] {
+    background: var(--c-luz);
+    color: var(--c-sala);
+  }
+  .menu-lines {
+    position: relative;
+    width: 1rem;
+    height: 0.55rem;
+    border-top: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transition: transform 0.4s var(--ease-out);
+  }
+  .menu-btn[aria-expanded='true'] .menu-lines {
+    transform: scaleY(0.35);
+  }
+  .menu-panel {
+    position: fixed;
+    inset: var(--header-h) 0 0 0;
+    background: var(--c-sala);
+    overflow-y: auto;
+    padding-block: var(--s-6) var(--s-8);
+  }
+  .menu-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    border-top: var(--line) solid rgb(242 238 231 / 0.18);
+  }
+  .menu-list li {
+    overflow: hidden;
+    border-bottom: var(--line) solid rgb(242 238 231 / 0.18);
+  }
+  .menu-list a {
+    display: block;
+    padding: 0.9rem 0 0.8rem;
+    font-size: var(--step-3);
+    font-stretch: var(--wide);
+    font-weight: 640;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+    text-decoration: none;
+    color: var(--c-luz);
+  }
+  .menu-list a[aria-current='page'] {
+    color: #9b9893;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .menu-panel:not([hidden]) .menu-list a {
+      animation: menu-entra 0.7s var(--ease-out) both;
+      animation-delay: calc(0.05s + var(--i) * 0.05s);
+    }
+  }
+  @keyframes menu-entra {
+    from {
+      transform: translateY(105%);
+    }
+  }
+  .menu-foot {
+    display: grid;
+    gap: var(--s-5);
+    margin-top: var(--s-7);
+    justify-items: start;
+  }
+  .menu-foot .status {
+    display: flex;
+  }
+  .menu-tel {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: var(--step-1);
+    text-decoration: none;
+  }
+  :global(html.menu-open) {
+    overflow: hidden;
+  }
+  @media (min-width: 48rem) {
+    .cta-desktop {
+      display: inline-flex;
+    }
+  }
+  @media (min-width: 64rem) {
+    .nav-desktop {
+      display: block;
+    }
+    .menu-btn {
+      display: none;
+    }
+    .header-actions {
+      margin-left: var(--s-5);
+    }
+  }
+  @media (min-width: 112rem) {
+    .header-actions .status {
+      display: flex;
+    }
+  }
+</style>

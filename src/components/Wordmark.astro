@@ -1,0 +1,15 @@
+---
+/** Wordmark MUGAIRE vectorizado de su logo (potrace). Hereda el color del texto. */
+import raw from '../assets/marca/wordmark.svg?raw';
+interface Props { class?: string; title?: string }
+const { class: cls = '', title = 'Mugaire' } = Astro.props;
+const svg = raw
+  .replace(/<title>.*?<\/title>/, '')
+  // quita el role y el aria-label del archivo, estén en el orden que estén; los pone el componente
+  .replace(/<svg\b[^>]*>/, (tag) => tag.replace(/\s(?:role|aria-label)="[^"]*"/g, ''))
+  .replace('<svg ', `<svg class="wordmark ${cls}" role="img" aria-label="${title}" focusable="false" `);
+---
+<Fragment set:html={svg} />
+<style is:global>
+  .wordmark { display: block; width: auto; height: 1em; }
+</style>

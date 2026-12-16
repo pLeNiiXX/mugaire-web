@@ -1,0 +1,70 @@
+---
+/** Plano de situación dibujado con datos de OpenStreetMap (ODbL). Sin iframe de Google: sin cookies de terceros. */
+import raw from '../assets/plano-situacion.svg?raw';
+import Icon from './Icon.astro';
+import { business } from '../data/site';
+---
+<figure class="sit sheet">
+  <div class="sit-map" set:html={raw} />
+  <figcaption class="sheet__title sit-title">
+    <span class="label">Plano de situación</span>
+    <span class="label">{business.street}, {business.locality}</span>
+    <a class="label sit-link" href={business.googleMaps} rel="noopener" target="_blank">Abrir en Google Maps <Icon name="external" /></a>
+  </figcaption>
+  <p class="sit-credit">Calles: © colaboradores de <a href="https://www.openstreetmap.org/copyright" rel="noopener" target="_blank">OpenStreetMap</a>.</p>
+</figure>
+<style>
+  .sit {
+    margin: 0;
+  }
+  .sit-map :global(svg) {
+    width: 100%;
+    height: auto;
+  }
+  .sit-map :global(.bg) { fill: var(--bg-2); }
+  .sit-map :global(.bld path) { fill: var(--tint); stroke: color-mix(in srgb, var(--fg) 35%, transparent); stroke-width: 0.6; }
+  .sit-map :global(.road-edge path) { fill: none; stroke: color-mix(in srgb, var(--fg) 28%, transparent); stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; }
+  .sit-map :global(.road path) { fill: none; stroke: var(--bg); stroke-width: 8.5; stroke-linecap: round; stroke-linejoin: round; }
+  .sit-map :global(.foot path) { fill: none; stroke: color-mix(in srgb, var(--fg) 30%, transparent); stroke-width: 0.8; stroke-dasharray: 2 2; }
+  .sit-map :global(.st) { font-family: var(--sans); font-stretch: 80%; font-size: 7.5px; letter-spacing: 0.06em; fill: var(--fg-2); text-anchor: middle; }
+  .sit-map :global(.route) { stroke: var(--fg); stroke-width: 1.6; stroke-dasharray: 4 3; fill: none; }
+  .sit-map :global(.metro rect) { fill: var(--fg); }
+  .sit-map :global(.metro text) { fill: var(--bg); font-family: var(--sans); font-weight: 700; font-size: 12px; text-anchor: middle; }
+  .sit-map :global(.lbl) { font-family: var(--sans); font-size: 10px; font-weight: 600; fill: var(--fg); }
+  .sit-map :global(.lbl-office) { font-family: var(--sans); font-size: 15px; letter-spacing: 0.18em; text-transform: uppercase; text-anchor: middle; }
+  .sit-map :global(.office circle) { fill: var(--fg); }
+  .sit-map :global(.office .ring) { fill: none; stroke: var(--fg); stroke-width: 1.4; }
+  .sit-map :global(.north path) { fill: var(--fg); }
+  .sit-map :global(.north text), .sit-map :global(.scale text) { font-family: var(--sans); font-size: 9px; font-weight: 600; fill: var(--fg); text-anchor: middle; }
+  .sit-map :global(.scale path) { stroke: var(--fg); stroke-width: 1.2; fill: none; }
+  .sit-title {
+    grid-auto-columns: auto 1fr auto;
+  }
+  .sit-link {
+    display: inline-flex;
+    gap: 0.35rem;
+    align-items: center;
+    text-decoration: none;
+  }
+  .sit-credit {
+    position: absolute;
+    right: 0.6rem;
+    top: 0.5rem;
+    font-size: 0.68rem;
+    color: var(--fg-3);
+    background: color-mix(in srgb, var(--bg-2) 90%, transparent);
+    padding: 0.1rem 0.35rem;
+  }
+  @media (max-width: 40rem) {
+    .sit-title {
+      grid-auto-flow: row;
+    }
+    .sit-title > * {
+      border-left: 0;
+      border-top: var(--line) solid var(--rule);
+    }
+    .sit-title > *:first-child {
+      border-top: 0;
+    }
+  }
+</style>

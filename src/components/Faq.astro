@@ -1,0 +1,66 @@
+---
+interface Props {
+  items: { q: string; a: string }[];
+  headingLevel?: 'h2' | 'h3';
+}
+const { items } = Astro.props;
+---
+<div class="faq">
+  {items.map((f) => (
+    <details>
+      <summary>
+        <span>{f.q}</span>
+        <svg class="faq-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M12 4v16" /></svg>
+      </summary>
+      <div class="faq-a"><p set:html={f.a} /></div>
+    </details>
+  ))}
+</div>
+<style>
+  .faq {
+    border-top: var(--line) solid var(--rule-strong);
+  }
+  details {
+    border-bottom: var(--line) solid var(--rule);
+  }
+  summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--s-5);
+    padding: 1.15rem 0;
+    cursor: pointer;
+    list-style: none;
+    font-family: var(--sans);
+    font-size: var(--step-1);
+    font-stretch: 106%;
+    font-weight: 560;
+    letter-spacing: -0.008em;
+    line-height: 1.25;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  .faq-ico {
+    width: 1.1rem;
+    height: 1.1rem;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    transition: transform 0.35s var(--ease-out);
+  }
+  details[open] .faq-ico {
+    transform: rotate(45deg);
+  }
+  .faq-a {
+    padding: 0 0 1.4rem;
+    max-width: 62ch;
+    color: var(--fg-2);
+  }
+  summary:hover span {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+</style>

@@ -1,0 +1,203 @@
+---
+/** Galería de la ficha: rejilla de vistas numeradas y visor a pantalla completa (<dialog> nativo, con teclado). */
+import { Image, getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+interface Props { items: { src: ImageMetadata; alt: string; room: string }[]; id: string }
+const { items, id } = Astro.props;
+const large = await Promise.all(items.map((it) => getImage({ src: it.src, width: 1800, format: 'webp' })));
+---
+<div class="gallery" data-gallery id={id}>
+  <ul class="grid">
+    {items.map((it, i) => (
+      <li class:list={{ wide: i === 0 }}>
+        <button type="button" class="thumb" data-index={i} aria-label={`V-${String(i + 1).padStart(2, '0')} · ${it.room}. Ampliar foto ${i + 1} de ${items.length}: ${it.alt}`}>
+          <Image src={it.src} alt="" widths={i === 0 ? [480, 720, 960, 1400] : [360, 560, 800]} sizes={i === 0 ? '(min-width: 48rem) 40vw, 100vw' : '(min-width: 48rem) 19vw, 46vw'} loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'} />
+          <span class="vista label num" aria-hidden="true">V-{String(i + 1).padStart(2, '0')} · {it.room}</span>
+        </button>
+      </li>
+    ))}
+  </ul>
+
+  <dialog class="viewer" aria-label="Fotos de la vivienda" data-lenis-prevent>
+    <div class="viewer-top">
+      <p class="label num" data-count>1 / {items.length}</p>
+      <button type="button" class="viewer-close" data-close aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" /></svg>
+      </button>
+    </div>
+    <figure class="viewer-fig">
+      <img data-full src={large[0].src} alt={items[0].alt} />
+      <figcaption data-caption>{items[0].alt}</figcaption>
+    </figure>
+    <div class="viewer-nav">
+      <button type="button" data-prev aria-label="Foto anterior">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H4M10 6l-6 6 6 6" /></svg>
+      </button>
+      <button type="button" data-next aria-label="Foto siguiente">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M14 6l6 6-6 6" /></svg>
+      </button>
+    </div>
+    <script type="application/json" data-images set:html={JSON.stringify(items.map((it, i) => ({ src: large[i].src, alt: it.alt })))} />
+  </dialog>
+</div>
+
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .wide {
+    grid-column: 1 / -1;
+  }
+  @media (max-width: 47.99rem) {
+    .grid li:last-child:nth-child(even) {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (min-width: 48rem) {
+    .grid {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+    .wide {
+      grid-column: span 2;
+      grid-row: span 2;
+    }
+  }
+  .thumb {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: var(--bg-2);
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    cursor: zoom-in;
+  }
+  .thumb :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.8s var(--ease-out);
+  }
+  .thumb:hover :global(img) {
+    transform: scale(1.03);
+  }
+  .thumb:focus-visible {
+    outline-offset: 2px;
+  }
+  .vista {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    padding: 0.3rem 0.5rem;
+    background: var(--bg);
+    color: var(--fg);
+    font-size: 0.66rem;
+  }
+  .viewer {
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: var(--c-sala);
+    color: var(--c-luz);
+  }
+  .viewer::backdrop {
+    background: rgb(12 11 10 / 0.94);
+  }
+  .viewer[open] {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+  }
+  .viewer-top,
+  .viewer-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem var(--gutter);
+  }
+  .viewer button {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    background: transparent;
+    border: var(--line) solid rgb(242 238 231 / 0.5);
+    border-radius: 0;
+    color: var(--c-luz);
+  }
+  .viewer button:hover {
+    background: rgb(242 238 231 / 0.12);
+  }
+  .viewer button:focus-visible {
+    outline: 2px solid var(--bg);
+  }
+  .viewer svg {
+    width: 1.3rem;
+    height: 1.3rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+  }
+  .viewer-fig {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    min-height: 0;
+    padding-inline: var(--gutter);
+  }
+  .viewer-fig img {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    object-fit: contain;
+  }
+  .viewer-fig figcaption {
+    padding-top: 0.75rem;
+    font-size: var(--step--1);
+    color: rgb(242 238 231 / 0.8);
+    text-align: center;
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-gallery]').forEach((root) => {
+    const dialog = root.querySelector<HTMLDialogElement>('dialog')!;
+    const data: { src: string; alt: string }[] = JSON.parse(root.querySelector('[data-images]')!.textContent || '[]');
+    const img = dialog.querySelector<HTMLImageElement>('[data-full]')!;
+    const cap = dialog.querySelector<HTMLElement>('[data-caption]')!;
+    const count = dialog.querySelector<HTMLElement>('[data-count]')!;
+    let i = 0;
+    let opener: HTMLElement | null = null;
+    const show = (n: number) => {
+      i = (n + data.length) % data.length;
+      img.src = data[i].src;
+      img.alt = data[i].alt;
+      cap.textContent = data[i].alt;
+      count.textContent = `${i + 1} / ${data.length}`;
+    };
+    root.querySelectorAll<HTMLButtonElement>('.thumb').forEach((b) =>
+      b.addEventListener('click', () => {
+        opener = b;
+        show(Number(b.dataset.index));
+        dialog.showModal();
+      }),
+    );
+    dialog.querySelector('[data-prev]')!.addEventListener('click', () => show(i - 1));
+    dialog.querySelector('[data-next]')!.addEventListener('click', () => show(i + 1));
+    dialog.querySelector('[data-close]')!.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') show(i + 1);
+      if (e.key === 'ArrowLeft') show(i - 1);
+    });
+    dialog.addEventListener('close', () => opener?.focus());
+  });
+</script>

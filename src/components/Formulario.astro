@@ -1,0 +1,309 @@
+---
+/**
+ * Formularios de valoración, contacto y visita.
+ * Envío preparado para FormSubmit (AJAX) pero DESCONECTADO: FORM_ENDPOINT está vacío a propósito
+ * para no mandar pruebas al correo real de Mugaire.
+ * Primera capa de protección de datos según el RGPD (art. 13) y la LOPDGDD (art. 11).
+ */
+import Icon from './Icon.astro';
+import { business } from '../data/site';
+
+const FORM_ENDPOINT = ''; // p. ej. `https://formsubmit.co/ajax/${business.email}`
+
+interface Props {
+  kind: 'valoracion' | 'contacto' | 'visita';
+  id: string;
+  propertyRef?: string;
+  propertyTitle?: string;
+}
+const { kind, id, propertyRef, propertyTitle } = Astro.props;
+const submitLabel = { valoracion: 'Pedir la valoración', contacto: 'Enviar mensaje', visita: 'Pedir visita' }[kind];
+const subject = {
+  valoracion: 'Nueva petición de valoración (web)',
+  contacto: 'Nuevo mensaje desde la web',
+  visita: `Petición de visita: ${propertyTitle ?? ''} (${propertyRef ?? ''})`,
+}[kind];
+---
+<form class="form" id={id} data-form data-endpoint={FORM_ENDPOINT} novalidate>
+  <input type="hidden" name="_subject" value={subject} />
+  <input type="hidden" name="tipo" value={kind} />
+  {propertyRef && <input type="hidden" name="referencia" value={propertyRef} />}
+  <div class="hp" aria-hidden="true">
+    <label for={`${id}-web`}>No rellenes este campo</label>
+    <input id={`${id}-web`} name="_honey" type="text" tabindex="-1" autocomplete="off" />
+  </div>
+
+  {kind === 'valoracion' && (
+    <fieldset class="group">
+      <legend class="group-title">La casa</legend>
+      <div class="field span-2">
+        <label for={`${id}-direccion`}>Calle y número, o barrio</label>
+        <input class="input" id={`${id}-direccion`} name="direccion" type="text" autocomplete="street-address" required aria-describedby={`${id}-direccion-hint`} />
+        <p class="hint" id={`${id}-direccion-hint`}>Con la calle nos basta para mirar los precios de la zona antes de llamarte.</p>
+      </div>
+      <div class="field">
+        <label for={`${id}-municipio`}>Municipio</label>
+        <select class="input" id={`${id}-municipio`} name="municipio" required>
+          <option value="">Elige uno</option>
+          <option>Basauri</option>
+          <option>Bilbao</option>
+          <option>Etxebarri</option>
+          <option>Galdakao</option>
+          <option>Arrigorriaga</option>
+          <option>Zaratamo</option>
+          <option>Otro</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for={`${id}-tipo`}>Tipo</label>
+        <select class="input" id={`${id}-tipo`} name="tipo_vivienda">
+          <option>Piso</option>
+          <option>Estudio</option>
+          <option>Casa o chalet</option>
+          <option>Local</option>
+          <option>Garaje</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for={`${id}-m2`}>Metros aproximados</label>
+        <input class="input" id={`${id}-m2`} name="metros" type="number" inputmode="numeric" min="10" max="2000" />
+      </div>
+      <div class="field">
+        <label for={`${id}-hab`}>Habitaciones</label>
+        <select class="input" id={`${id}-hab`} name="habitaciones">
+          <option value="">—</option>
+          <option>1</option><option>2</option><option>3</option><option>4</option><option>5 o más</option>
+        </select>
+      </div>
+      <div class="field span-2">
+        <label for={`${id}-plazo`}>¿Cuándo te gustaría vender?</label>
+        <select class="input" id={`${id}-plazo`} name="plazo">
+          <option>Solo quiero saber cuánto vale</option>
+          <option>En los próximos tres meses</option>
+          <option>En los próximos seis meses</option>
+          <option>Más adelante</option>
+        </select>
+      </div>
+    </fieldset>
+  )}
+
+  <fieldset class="group">
+    <legend class="group-title">{kind === 'valoracion' ? 'Tú' : 'Tus datos'}</legend>
+    <div class="field">
+      <label for={`${id}-nombre`}>Nombre</label>
+      <input class="input" id={`${id}-nombre`} name="nombre" type="text" autocomplete="given-name" required />
+    </div>
+    <div class="field">
+      <label for={`${id}-tel`}>Teléfono</label>
+      <input class="input" id={`${id}-tel`} name="telefono" type="tel" autocomplete="tel" inputmode="tel" required pattern="[\d\s+\(\)\-]{9,}" />
+    </div>
+    <div class="field span-2">
+      <label for={`${id}-email`}>Email <span class="opt">(opcional)</span></label>
+      <input class="input" id={`${id}-email`} name="email" type="email" autocomplete="email" />
+    </div>
+    {kind !== 'valoracion' && (
+      <div class="field span-2">
+        <label for={`${id}-msg`}>{kind === 'visita' ? '¿Qué días te vienen bien?' : 'Tu mensaje'}</label>
+        <textarea class="input" id={`${id}-msg`} name="mensaje" rows="5" required={kind === 'contacto'}></textarea>
+      </div>
+    )}
+    <div class="field span-2">
+      <label for={`${id}-idioma`}>Idioma</label>
+      <select class="input" id={`${id}-idioma`} name="idioma">
+        <option>Castellano</option>
+        <option lang="eu">Euskara</option>
+      </select>
+    </div>
+  </fieldset>
+
+  <table class="rgpd">
+    <caption class="label">Información básica sobre protección de datos</caption>
+    <tbody>
+      <tr><th scope="row">Responsable</th><td>{business.legalName} (CIF {business.cif}), {business.email}</td></tr>
+      <tr><th scope="row">Finalidad</th><td>{kind === 'valoracion' ? 'Contactarte para valorar tu vivienda.' : kind === 'visita' ? 'Organizar la visita a la vivienda.' : 'Responder a tu mensaje.'}</td></tr>
+      <tr><th scope="row">Legitimación</th><td>Tu consentimiento.</td></tr>
+      <tr><th scope="row">Destinatarios</th><td>No se ceden datos a terceros, salvo obligación legal.</td></tr>
+      <tr><th scope="row">Derechos</th><td>Acceder, rectificar y suprimir tus datos, y los demás que explica la <a href="/privacidad/">política de privacidad</a>.</td></tr>
+    </tbody>
+  </table>
+
+  <label class="check">
+    <input type="checkbox" name="consentimiento" required />
+    <span>He leído la información de protección de datos y acepto que Mugaire me contacte.</span>
+  </label>
+
+  <div class="form-foot">
+    <button class="btn" type="submit">{submitLabel} <Icon name="arrow" class="arrow" /></button>
+    <p class="field-error" data-error role="alert" hidden></p>
+  </div>
+
+  <div class="form-done" data-done tabindex="-1" hidden>
+    <p class="done-title">Recibido. Te llamamos en horario de oficina.</p>
+    <p class="done-demo" data-demo hidden>Esto es una demostración: el formulario aún no está conectado y no se ha enviado nada.</p>
+  </div>
+</form>
+
+<style>
+  .form {
+    display: grid;
+    gap: var(--s-6);
+  }
+  .hp {
+    position: absolute;
+    left: -9999px;
+  }
+  .group {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-5) var(--s-4);
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .group-title {
+    grid-column: 1 / -1;
+    margin-bottom: var(--s-4);
+    padding-bottom: var(--s-2);
+    width: 100%;
+    border-bottom: var(--line) solid var(--rule-strong);
+    font-family: var(--sans);
+    font-stretch: 110%;
+    font-weight: 620;
+    letter-spacing: -0.012em;
+    font-size: var(--step-2);
+  }
+  .span-2 {
+    grid-column: 1 / -1;
+  }
+  @media (max-width: 34rem) {
+    .group > .field {
+      grid-column: 1 / -1;
+    }
+  }
+  .opt {
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 400;
+    color: var(--fg-3);
+  }
+  .rgpd {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--step--1);
+    color: var(--fg-2);
+  }
+  .rgpd caption {
+    text-align: left;
+    padding-bottom: 0.5rem;
+    color: var(--fg);
+  }
+  .rgpd th,
+  .rgpd td {
+    padding: 0.45rem 0.6rem;
+    border: var(--line) solid var(--rule);
+    text-align: left;
+    vertical-align: top;
+  }
+  .rgpd th {
+    width: 8.5rem;
+    font-weight: 560;
+    color: var(--fg);
+  }
+  .form-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-4);
+  }
+  .form-done {
+    padding: var(--s-5);
+    background: var(--tint);
+  }
+  .done-title {
+    font-family: var(--sans);
+    font-size: var(--step-2);
+    line-height: 1.2;
+  }
+  .done-demo {
+    margin-top: var(--s-3);
+    font-size: var(--step--1);
+    color: var(--fg-2);
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('[data-form]').forEach((form) => {
+    const err = form.querySelector<HTMLElement>('[data-error]')!;
+    const done = form.querySelector<HTMLElement>('[data-done]')!;
+    const fields = [...form.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('input, select, textarea')].filter(
+      (f) => f.type !== 'hidden' && f.name !== '_honey',
+    );
+    const messageFor = (f: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement) => {
+      if (f.validity.valueMissing) return f.type === 'checkbox' ? 'Falta aceptar la información de protección de datos.' : 'Este dato hace falta.';
+      if (f.validity.typeMismatch && f.type === 'email') return 'Revisa el email: parece incompleto.';
+      if (f.validity.patternMismatch) return 'Revisa el teléfono: necesitamos al menos 9 cifras.';
+      if (f.validity.rangeUnderflow || f.validity.rangeOverflow) return 'Revisa los metros.';
+      return 'Revisa este dato.';
+    };
+    const clear = (f: Element) => {
+      f.removeAttribute('aria-invalid');
+      const m = document.getElementById(`${f.id}-err`);
+      if (m) m.remove();
+    };
+    fields.forEach((f) => f.addEventListener('input', () => clear(f)));
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      err.hidden = true;
+      let first: HTMLElement | null = null;
+      fields.forEach((f) => {
+        clear(f);
+        if (!f.checkValidity()) {
+          f.setAttribute('aria-invalid', 'true');
+          const m = document.createElement('p');
+          m.className = 'field-error';
+          m.id = `${f.id || f.name}-err`;
+          if (!f.id) f.id = m.id.replace('-err', '');
+          m.textContent = messageFor(f);
+          f.setAttribute('aria-describedby', [f.getAttribute('aria-describedby'), m.id].filter(Boolean).join(' '));
+          (f.closest('.field, .check') ?? f).after(m);
+          first ??= f;
+        }
+      });
+      if (first) {
+        (first as HTMLElement).focus();
+        return;
+      }
+      const honey = form.querySelector<HTMLInputElement>('[name="_honey"]');
+      if (honey?.value) return;
+
+      const endpoint = form.dataset.endpoint;
+      const btn = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+      btn.disabled = true;
+      btn.setAttribute('aria-busy', 'true');
+      try {
+        if (endpoint) {
+          const body = Object.fromEntries(new FormData(form).entries());
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify(body),
+          });
+          if (!res.ok) throw new Error(String(res.status));
+        } else {
+          form.querySelector<HTMLElement>('[data-demo]')!.hidden = false;
+        }
+        [...form.children].forEach((c) => {
+          if (c !== done && c.tagName !== 'INPUT') (c as HTMLElement).hidden = true;
+        });
+        done.hidden = false;
+        done.focus();
+      } catch {
+        err.textContent = 'No se ha podido enviar. Llámanos al 944 04 48 92 o escríbenos a hello@mugaire.com.';
+        err.hidden = false;
+        btn.disabled = false;
+        btn.removeAttribute('aria-busy');
+      }
+    });
+  });
+</script>

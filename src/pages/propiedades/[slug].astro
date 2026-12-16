@@ -1,0 +1,385 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { getImage } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Gallery from '../../components/Gallery.astro';
+import DataStrip from '../../components/DataStrip.astro';
+import EnergyLabel from '../../components/EnergyLabel.astro';
+import Formulario from '../../components/Formulario.astro';
+import PlanoRecorrido from '../../components/PlanoRecorrido.astro';
+import PropertyCard from '../../components/PropertyCard.astro';
+import Icon from '../../components/Icon.astro';
+import Pantalla from '../../components/Pantalla.astro';
+import Cartel from '../../components/Cartel.astro';
+import { business, telHref, waHref } from '../../data/site';
+import { listingNode } from '../../lib/seo';
+
+export async function getStaticPaths() {
+  const all = await getCollection('propiedades');
+  return all.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+interface Props { entry: CollectionEntry<'propiedades'> }
+const { entry } = Astro.props;
+const d = entry.data;
+const { Content } = await render(entry);
+const path = `/propiedades/${entry.id}/`;
+const eur = (n: number) => new Intl.NumberFormat('es-ES', { useGrouping: 'always' }).format(n);
+const og = await getImage({ src: d.cover, width: 1200, height: 630, fit: 'cover', format: 'jpg' });
+const otras = (await getCollection('propiedades')).filter((p) => p.id !== entry.id).sort((a, b) => a.data.order - b.data.order).slice(0, 3);
+
+const facts = [
+  ['Superficie construida', `${d.m2}\u00a0m²`],
+  d.m2Useful ? ['Superficie útil', `${d.m2Useful}\u00a0m²`] : null,
+  ['Habitaciones', String(d.rooms)],
+  ['Baños', String(d.baths)],
+  ['Planta', d.floor],
+  ['Ascensor', d.elevator ? 'Sí' : 'No'],
+  d.year ? ['Año de construcción', String(d.year)] : null,
+  d.heating ? ['Calefacción', d.heating] : null,
+  d.orientation ? ['Orientación', d.orientation] : null,
+  d.communityFee ? ['Comunidad', `${d.communityFee}\u00a0€/mes`] : null,
+  ['Referencia', d.reference],
+].filter(Boolean) as [string, string][];
+---
+<Base
+  title={`${d.seoTitle} | Mugaire`}
+  description={d.description}
+  path={path}
+  ogImage={og.src}
+  ogImageAlt={d.gallery[0]?.alt ?? d.title}
+  crumbs={[{ name: 'Propiedades', path: '/propiedades/' }, { name: `${d.type} en ${d.neighborhood}`, path }]}
+  schema={[
+    listingNode({
+      path,
+      name: d.title,
+      description: d.description,
+      image: og.src,
+      price: d.price,
+      locality: d.locality,
+      m2: d.m2,
+      rooms: d.rooms,
+      baths: d.baths,
+      year: d.year,
+    }),
+  ]}
+>
+  <article>
+    <Pantalla src={d.cover} alt={d.gallery[0]?.alt ?? d.title} labelledby="ficha-h1" vtName={`foto-${entry.id}`}>
+      <Fragment slot="creditos">Vista 01<span class="sep" aria-hidden="true">·</span>{d.gallery[0]?.room ?? d.type}</Fragment>
+      <div class="ficha-title">
+        <h1 id="ficha-h1" class="ficha-h1">{d.title}</h1>
+        <p class="lede">{d.summary}</p>
+      </div>
+      <div class="pantalla-lado ficha-price">
+        <p class="price num">{eur(d.price)}&nbsp;€</p>
+        {d.previousPrice && <p class="before num">Antes {eur(d.previousPrice)}&nbsp;€</p>}
+        <p class="price-note">Precio total de venta. Antes de reservar te damos por escrito todo lo que incluye.</p>
+        <Cartel reference={d.reference} hasPlan={d.hasPlan} />
+      </div>
+    </Pantalla>
+
+    <div class="sala ficha-datos">
+      <div class="wrap">
+        <DataStrip zone={`${d.neighborhood}, ${d.locality}`} m2={d.m2} rooms={d.rooms} floor={d.floor} price={d.price} reference={d.reference} />
+      </div>
+    </div>
+
+    <section class="section--sala section--gal" aria-label="Fotos">
+      <div class="wrap">
+        <Gallery items={d.gallery} id={`galeria-${entry.id}`} />
+      </div>
+    </section>
+
+    <div class="programa">
+    <div class="wrap ficha-body">
+      <div class="ficha-main">
+        <section aria-labelledby="casa">
+          <h2 id="casa" class="h-sec">La casa</h2>
+          <div class="prose"><Content /></div>
+        </section>
+
+        {d.features.length > 0 && (
+          <section aria-labelledby="destaca">
+            <h2 id="destaca" class="h-sec">Lo que tiene</h2>
+            <ul class="feat">
+              {d.features.map((f) => <li>{f}</li>)}
+            </ul>
+          </section>
+        )}
+
+        <section aria-labelledby="datos">
+          <h2 id="datos" class="h-sec">Datos</h2>
+          <dl class="facts">
+            {facts.map(([k, v]) => (
+              <div><dt>{k}</dt><dd class="num">{v}</dd></div>
+            ))}
+          </dl>
+        </section>
+
+        {d.transport.length > 0 && (
+          <section aria-labelledby="entorno">
+            <h2 id="entorno" class="h-sec">Cómo se llega</h2>
+            <ul class="feat">
+              {d.transport.map((t) => <li>{t}</li>)}
+            </ul>
+            <p class="meta">Por privacidad, no publicamos la dirección exacta hasta la visita.</p>
+          </section>
+        )}
+
+        <p class="vendes">¿Tienes una casa parecida y piensas venderla? Así trabajamos el <a href="/home-staging/">home staging</a> y así es nuestro <a href="/vender-piso-basauri/">método de venta en Basauri</a>.</p>
+
+        <EnergyLabel
+          consumption={d.energy.consumption}
+          consumptionValue={d.energy.consumptionValue}
+          emissions={d.energy.emissions}
+          emissionsValue={d.energy.emissionsValue}
+        />
+      </div>
+
+      <aside class="ficha-side" aria-labelledby="visita">
+        <div class="side-box sheet">
+          <h2 id="visita" class="side-title">Pedir una visita</h2>
+          <p class="side-sub">Te la enseñamos en persona o con visita virtual.</p>
+          <div class="side-direct">
+            <a class="btn" href={telHref}><Icon name="phone" /> <span class="num">{business.phone}</span></a>
+            {waHref && <a class="btn btn--line" href={waHref} rel="noopener" target="_blank"><Icon name="chat" /> WhatsApp</a>}
+          </div>
+          <details class="side-form">
+            <summary><span>O déjanos tus datos y te llamamos</span><svg class="sf-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M12 4v16" /></svg></summary>
+            <Formulario kind="visita" id={`form-visita-${entry.id}`} propertyRef={d.reference} propertyTitle={d.title} />
+          </details>
+          <p class="meta side-ref">Ref. {d.reference} · <a href={d.idealista} rel="noopener" target="_blank">Ver en idealista</a></p>
+        </div>
+      </aside>
+    </div>
+    </div>
+
+    {d.hasPlan && (
+      <section class="section section--sala" aria-labelledby="plano-title">
+        <div class="wrap">
+          <div class="section-head">
+            <h2 id="plano-title">El plano, estancia a estancia</h2>
+            <p>Pulsa en cada estancia para ver su foto.</p>
+          </div>
+          <PlanoRecorrido id={`plano-${entry.id}`} />
+        </div>
+      </section>
+    )}
+  </article>
+
+  <div class="ficha-bar" aria-label="Contacto rápido">
+    <a class="btn" href={telHref}><Icon name="phone" /> Llamar</a>
+    <a class="btn btn--line" href="#visita">Pedir visita</a>
+  </div>
+
+  <section class="section" aria-labelledby="otras">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="otras">Otras casas a la venta</h2>
+      </div>
+      <div class="otras">
+        {otras.map((p) => <PropertyCard entry={p} />)}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .ficha-title {
+    display: grid;
+    gap: var(--s-4);
+  }
+  .ficha-h1 {
+    font-size: clamp(2.1rem, 1.3rem + 2.6vw, 3.9rem);
+    max-width: 20ch;
+  }
+  .ficha-price {
+    display: grid;
+    gap: 0.3rem;
+    justify-items: start;
+  }
+  @media (min-width: 64rem) {
+    .ficha-price {
+      justify-items: end;
+      text-align: right;
+    }
+    .ficha-price :global(.cartel) {
+      justify-content: flex-end;
+    }
+  }
+  .ficha-price :global(.cartel) {
+    margin-top: var(--s-4);
+  }
+  .price {
+    font-size: var(--step-4);
+    font-stretch: var(--wide);
+    font-weight: 650;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .before {
+    color: var(--fg-3);
+    text-decoration: line-through;
+    font-size: var(--step--1);
+  }
+  .price-note {
+    font-size: var(--step--1);
+    color: var(--fg-2);
+    max-width: 28ch;
+  }
+  .ficha-datos {
+    padding-bottom: var(--s-6);
+  }
+  .section--gal {
+    padding-block: var(--s-4) var(--s-9);
+  }
+  .ficha-body {
+    display: grid;
+    gap: var(--s-7);
+    padding-block: var(--s-9);
+    align-items: start;
+  }
+  @media (min-width: 64rem) {
+    .ficha-body {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+      gap: var(--s-8);
+    }
+    .ficha-side {
+      position: sticky;
+      top: calc(var(--header-h) + 1.5rem);
+    }
+  }
+  .ficha-main {
+    display: grid;
+    gap: var(--s-7);
+  }
+  .h-sec {
+    font-size: var(--step-3);
+    margin-bottom: var(--s-4);
+    padding-bottom: var(--s-3);
+    border-bottom: var(--line) solid var(--rule-strong);
+  }
+  .feat {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .feat li {
+    padding: 0.7rem 0 0.7rem 1.4rem;
+    border-bottom: var(--line) solid var(--rule);
+    position: relative;
+  }
+  .feat li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 1.2rem;
+    width: 0.65rem;
+    height: 1px;
+    background: var(--fg);
+  }
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+    margin: 0;
+    border-top: var(--line) solid var(--rule-strong);
+  }
+  .facts div {
+    padding: 0.65rem 0.75rem 0.7rem 0;
+    border-bottom: var(--line) solid var(--rule);
+  }
+  .facts dt {
+    font-stretch: var(--narrow);
+    font-weight: 560;
+    font-size: var(--step--2);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--fg-3);
+  }
+  .facts dd {
+    margin: 0.1rem 0 0;
+    font-weight: 520;
+  }
+  .side-box {
+    padding: var(--s-6);
+    display: grid;
+    gap: var(--s-4);
+  }
+  .side-title {
+    font-size: var(--step-2);
+  }
+  .side-sub {
+    color: var(--fg-2);
+    font-size: var(--step--1);
+  }
+  .side-direct {
+    display: grid;
+    gap: var(--s-3);
+  }
+  .side-form summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--s-4);
+    list-style: none;
+    cursor: pointer;
+    font-weight: 560;
+    font-size: var(--step--1);
+    padding: 0.6rem 0;
+    border-top: var(--line) solid var(--rule);
+    border-bottom: var(--line) solid var(--rule);
+  }
+  .side-form summary::-webkit-details-marker {
+    display: none;
+  }
+  .sf-ico {
+    width: 1rem;
+    height: 1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    flex: none;
+    transition: transform 0.35s var(--ease-out);
+  }
+  .side-form[open] .sf-ico {
+    transform: rotate(45deg);
+  }
+  .side-form[open] summary {
+    margin-bottom: var(--s-5);
+  }
+  .side-ref {
+    margin-top: var(--s-2);
+  }
+  .vendes {
+    padding: var(--s-4) 0;
+    border-top: var(--line) solid var(--rule);
+    border-bottom: var(--line) solid var(--rule);
+    color: var(--fg-2);
+  }
+  .ficha-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 40;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--s-3);
+    padding: 0.6rem var(--gutter) calc(0.6rem + env(safe-area-inset-bottom));
+    background: var(--c-sala);
+    border-top: var(--line) solid var(--rule);
+  }
+  @media (min-width: 64rem) {
+    .ficha-bar {
+      display: none;
+    }
+  }
+  .otras :global(.card-title) {
+    min-height: 3lh;
+  }
+  .otras {
+    display: grid;
+    gap: var(--s-7) var(--s-5);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  }
+</style>

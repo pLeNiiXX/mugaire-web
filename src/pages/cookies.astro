@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+const path = '/cookies/';
+---
+<Base title="Política de cookies | Mugaire" description="Esta web no usa cookies de analítica ni de publicidad. Por eso no te mostramos ningún banner." path={path} crumbs={[{ name: 'Cookies', path }]}>
+  <section class="page-hero wrap" aria-labelledby="h1">
+    <h1 id="h1">Cookies</h1>
+    <p class="lede">Esta web no usa cookies de analítica ni de publicidad, y por eso no te mostramos ningún banner.</p>
+  </section>
+  <section class="section section--tight border-top">
+    <div class="wrap prose">
+      <p>El mapa de la página de contacto es un dibujo propio hecho con datos de OpenStreetMap, no un mapa incrustado de Google. Cuando pulsas «Abrir en Google Maps» sales de esta web, y a partir de ahí se aplica la política de Google.</p>
+      <p>Si en el futuro añadimos analítica o cualquier otra cookie que no sea estrictamente técnica, te pediremos el consentimiento antes, como exigen el artículo 22.2 de la LSSI-CE y la <a href="https://www.aepd.es/guias/guia-cookies.pdf" rel="noopener" target="_blank">guía de cookies de la AEPD</a>.</p>
+    </div>
+  </section>
+</Base>

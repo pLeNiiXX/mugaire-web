@@ -1,0 +1,204 @@
+---
+/**
+ * Comparador antes/después de la misma estancia, con el mismo encuadre.
+ * Accesible: el control es un <input type="range"> real (flechas, Inicio/Fin, lector de pantalla).
+ * Si falta la foto del antes, no hay comparador: se ve el después y, sobre lino, el aviso de que falta. Nunca un «antes» inventado ni dibujado.
+ */
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+interface Props {
+  after: ImageMetadata;
+  afterAlt: string;
+  before?: ImageMetadata;
+  beforeAlt?: string;
+  room: string;
+  id: string;
+  caption?: string;
+}
+const { after, afterAlt, before, beforeAlt = '', room, id, caption } = Astro.props;
+---
+{before ? (
+<figure class="compare" data-compare style="--pos: 50%">
+  <div class="stage">
+    <div class="layer layer-before">
+      <Image src={before} alt={beforeAlt} widths={[640, 1000, 1400]} sizes="(min-width: 64rem) 60vw, 100vw" />
+    </div>
+    <div class="layer layer-after">
+      <Image src={after} alt={afterAlt} widths={[640, 1000, 1400]} sizes="(min-width: 64rem) 60vw, 100vw" />
+    </div>
+    <div class="handle" aria-hidden="true"><span></span></div>
+    <span class="tag tag-before label" aria-hidden="true">Antes</span>
+    <span class="tag tag-after label" aria-hidden="true">Después</span>
+    <label class="visually-hidden" for={`${id}-range`}>Deslizar para comparar {room} antes y después</label>
+    <input class="range" id={`${id}-range`} type="range" min="0" max="100" value="50" step="1" aria-valuetext="Mitad antes, mitad después" />
+  </div>
+  <figcaption>
+    <span class="label">{room}</span>
+    {caption}
+  </figcaption>
+</figure>
+) : (
+<figure class="compare compare--pendiente">
+  <div class="pendiente">
+    <div class="pend-antes">
+      <span class="tag label">Antes</span>
+      <p>Foto pendiente. Irá la de esta misma estancia antes de prepararla, desde el mismo punto.</p>
+    </div>
+    <div class="pend-despues">
+      <Image src={after} alt={afterAlt} widths={[640, 1000, 1400]} sizes="(min-width: 64rem) 42vw, 100vw" />
+      <span class="tag tag-after label">Después</span>
+    </div>
+  </div>
+  <figcaption><span class="label">{room}</span></figcaption>
+</figure>
+)}
+
+<style>
+  .compare {
+    display: grid;
+    gap: var(--s-4);
+  }
+  .stage {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: var(--bg-2);
+    user-select: none;
+    touch-action: pan-y;
+  }
+  .layer {
+    position: absolute;
+    inset: 0;
+  }
+  .layer :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  /* el «después» ocupa la derecha del tirador */
+  .layer-after {
+    clip-path: inset(0 0 0 var(--pos));
+  }
+  .handle {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--pos);
+    width: 0;
+    border-left: 2px solid var(--c-luz);
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+  .handle span {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 2.75rem;
+    height: 2.75rem;
+    transform: translate(-50%, -50%);
+    background: var(--bg);
+    border: var(--line) solid var(--fg);
+    display: grid;
+    place-items: center;
+  }
+  .handle span::before {
+    content: '';
+    width: 1.1rem;
+    height: 0.55rem;
+    border-left: 1.5px solid var(--fg);
+    border-right: 1.5px solid var(--fg);
+  }
+  .tag {
+    position: absolute;
+    top: 0.75rem;
+    padding: 0.3rem 0.55rem;
+    background: var(--bg);
+    border: 0;
+    pointer-events: none;
+  }
+  .tag-before {
+    left: 0.75rem;
+  }
+  .tag-after {
+    right: 0.75rem;
+  }
+  .range {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: ew-resize;
+    appearance: none;
+    background: transparent;
+  }
+  .range:focus-visible + .handle span,
+  .stage:has(.range:focus-visible) .handle span {
+    outline: 2px solid var(--fg);
+    outline-offset: 3px;
+  }
+  .pendiente {
+    display: grid;
+    gap: 2px;
+  }
+  @media (min-width: 40rem) {
+    .pendiente {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    }
+  }
+  .pend-antes {
+    position: relative;
+    display: grid;
+    align-content: end;
+    min-height: 12rem;
+    padding: 3.5rem var(--s-5) var(--s-5);
+    background: var(--c-lino);
+    color: var(--c-tinta);
+  }
+  .pend-antes .tag {
+    left: var(--s-5);
+    background: var(--c-tinta);
+    color: var(--c-lino);
+  }
+  .pend-antes p {
+    max-width: 30ch;
+    font-size: var(--step-0);
+  }
+  .pend-despues {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: var(--bg-2);
+  }
+  .pend-despues :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  figcaption {
+    font-size: var(--step--1);
+    color: var(--fg-2);
+    max-width: 60ch;
+  }
+  figcaption .label {
+    color: var(--fg);
+    margin-right: 0.4rem;
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-compare]').forEach((fig) => {
+    const range = fig.querySelector<HTMLInputElement>('.range')!;
+    const set = () => {
+      const v = Number(range.value);
+      fig.style.setProperty('--pos', `${v}%`);
+      range.setAttribute(
+        'aria-valuetext',
+        v <= 5 ? 'Solo después' : v >= 95 ? 'Solo antes' : `${v} % antes, ${100 - v} % después`,
+      );
+    };
+    range.addEventListener('input', set);
+    set();
+  });
+</script>

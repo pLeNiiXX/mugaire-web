@@ -1,0 +1,251 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { Image, getImage } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Faq from '../../components/Faq.astro';
+import CtaValoracion from '../../components/CtaValoracion.astro';
+import Icon from '../../components/Icon.astro';
+import { articleNode, faqNode } from '../../lib/seo';
+
+export async function getStaticPaths() {
+  const all = await getCollection('guias');
+  return all.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+interface Props { entry: CollectionEntry<'guias'> }
+const { entry } = Astro.props;
+const d = entry.data;
+const { Content, headings } = await render(entry);
+const path = `/guias/${entry.id}/`;
+const og = await getImage({ src: d.cover, width: 1200, height: 630, fit: 'cover', format: 'jpg' });
+const all = await getCollection('guias');
+const related = d.related.map((id) => all.find((g) => g.id === id)).filter(Boolean) as CollectionEntry<'guias'>[];
+const fmt = (x: Date) => new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'long', year: 'numeric' }).format(x);
+const toc = headings.filter((h) => h.depth === 2);
+---
+<Base
+  title={`${d.seoTitle} | Mugaire`}
+  description={d.description}
+  path={path}
+  ogType="article"
+  ogImage={og.src}
+  ogImageAlt={d.coverAlt}
+  crumbs={[{ name: 'Guías', path: '/guias/' }, { name: d.title, path }]}
+  schema={[
+    articleNode({ path, title: d.title, description: d.description, published: d.published, updated: d.updated, image: og.src }),
+    ...(d.faq.length ? [faqNode(path, d.faq)] : []),
+  ]}
+>
+  <article>
+    <header class="wrap g-head">
+      <h1>{d.title}</h1>
+      <p class="lede">{d.excerpt}</p>
+      <p class="label num g-meta">{d.readingMinutes} min de lectura · Actualizada el {fmt(d.updated)} · Mugaire</p>
+    </header>
+
+    <div class="wrap">
+      <figure class="g-cover obturador">
+        <Image src={d.cover} alt={d.coverAlt} widths={[640, 1000, 1500]} sizes="(min-width: 90rem) 1328px, 100vw" loading="eager" fetchpriority="high" />
+      </figure>
+    </div>
+
+    <div class="programa g-programa">
+    <div class="wrap g-body">
+      {toc.length > 2 && (
+        <nav class="g-toc" aria-labelledby="toc-title">
+          <p id="toc-title" class="label">En esta guía</p>
+          <ol>
+            {toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}
+          </ol>
+        </nav>
+      )}
+      <div class="prose g-prose">
+        <Content />
+
+        {d.legalNote && (
+          <p class="note note--lino g-legal">Esta guía es informativa y no sustituye el asesoramiento de un profesional. Las cifras y normas se consultaron el {fmt(d.updated)}; antes de decidir, confírmalas con tu asesoría o tu notaría.</p>
+        )}
+
+        {d.faq.length > 0 && (
+          <section class="g-faq" aria-labelledby="faq-title">
+            <h2 id="faq-title">Preguntas frecuentes</h2>
+            <Faq items={d.faq} />
+          </section>
+        )}
+
+        {d.sources.length > 0 && (
+          <section class="g-sources" aria-labelledby="fuentes-title">
+            <h2 id="fuentes-title">Fuentes</h2>
+            <ol>
+              {d.sources.map((s) => (
+                <li><a href={s.url} rel="noopener" target="_blank">{s.label}</a></li>
+              ))}
+            </ol>
+            <p class="meta">Consultadas el {fmt(d.updated)}.</p>
+          </section>
+        )}
+      </div>
+    </div>
+    </div>
+  </article>
+
+  {related.length > 0 && (
+    <section class="section section--tight border-top" aria-labelledby="rel-title">
+      <div class="wrap">
+        <h2 id="rel-title" class="rel-h">Sigue leyendo</h2>
+        <ul class="rel">
+          {related.map((g) => (
+            <li>
+              <a href={`/guias/${g.id}/`}>
+                <span class="rel-t">{g.data.title}</span>
+                <span class="link-arrow">Leer la guía <Icon name="arrow" /></span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <CtaValoracion />
+</Base>
+
+<style>
+  .g-head {
+    display: grid;
+    gap: var(--s-5);
+    padding-top: var(--s-6);
+    padding-bottom: var(--s-7);
+  }
+  .g-head h1 {
+    font-size: clamp(2.3rem, 1.6rem + 3vw, 4.5rem);
+    max-width: 22ch;
+  }
+  .g-meta {
+    color: var(--fg-3);
+  }
+  .g-cover {
+    aspect-ratio: 21 / 9;
+    overflow: hidden;
+    background: var(--bg-2);
+  }
+  .g-cover :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .g-cover {
+    margin-bottom: var(--s-8);
+  }
+  .g-body {
+    display: grid;
+    gap: var(--s-7);
+    padding-top: var(--s-8);
+    padding-bottom: var(--s-9);
+    align-items: start;
+  }
+  @media (min-width: 64rem) {
+    .g-body {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 8fr);
+      gap: var(--s-8);
+    }
+    .g-toc {
+      position: sticky;
+      top: calc(var(--header-h) + 2rem);
+    }
+  }
+  .g-toc {
+    border-top: var(--line) solid var(--rule-strong);
+    padding-top: var(--s-4);
+  }
+  .g-toc ol {
+    list-style: none;
+    padding: 0;
+    margin: var(--s-3) 0 0;
+    display: grid;
+    gap: 0.55rem;
+    font-size: var(--step--1);
+  }
+  .g-toc a {
+    text-decoration-color: transparent;
+  }
+  .g-toc a:hover {
+    text-decoration-color: currentColor;
+  }
+  .g-prose {
+    max-width: 44rem;
+  }
+  .g-prose :global(table) {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--step--1);
+    font-variant-numeric: tabular-nums lining-nums;
+    margin-block: 1.4em;
+  }
+  .g-prose :global(th),
+  .g-prose :global(td) {
+    padding: 0.5rem 0.6rem 0.5rem 0;
+    border-bottom: var(--line) solid var(--rule);
+    text-align: left;
+  }
+  .g-prose :global(thead th) {
+    border-bottom: var(--line) solid var(--rule-strong);
+    font-stretch: var(--narrow);
+    font-weight: 560;
+    font-size: var(--step--2);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .g-prose :global(h3) {
+    font-size: var(--step-1);
+  }
+  .g-prose :global(p strong) {
+    font-weight: 620;
+  }
+  .g-legal {
+    margin-top: 2.2em !important;
+    font-size: var(--step--1);
+  }
+  .g-faq,
+  .g-sources {
+    margin-top: 2.6em !important;
+  }
+  .g-faq h2,
+  .g-sources h2 {
+    font-size: var(--step-3);
+    margin-bottom: var(--s-4);
+  }
+  .g-sources ol {
+    font-size: var(--step--1);
+    padding-left: 1.3em;
+  }
+  .g-sources li + li {
+    margin-top: 0.45em;
+  }
+  .rel-h {
+    font-size: var(--step-3);
+    margin-bottom: var(--s-5);
+  }
+  .rel {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    border-top: var(--line) solid var(--rule-strong);
+  }
+  .rel a {
+    display: grid;
+    gap: var(--s-4);
+    padding: var(--s-5) var(--s-5) var(--s-6) 0;
+    border-bottom: var(--line) solid var(--rule);
+    text-decoration: none;
+    height: 100%;
+    align-content: space-between;
+  }
+  .rel-t {
+    font-family: var(--sans);
+    font-size: var(--step-2);
+    line-height: 1.12;
+  }
+</style>

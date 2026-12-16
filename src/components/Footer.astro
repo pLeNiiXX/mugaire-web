@@ -1,0 +1,214 @@
+---
+import Wordmark from './Wordmark.astro';
+import Sello from './Sello.astro';
+import Icon from './Icon.astro';
+import { nav, legalNav, business, telHref, mailHref, waHref, hoursText } from '../data/site';
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot-top">
+      <a class="foot-brand" href="/" aria-label="Mugaire, inicio">
+        <Wordmark title="Mugaire" />
+      </a>
+      <p class="foot-claim">Inmobiliaria y home staging en Basauri. Preparamos tu casa antes de enseñarla.</p>
+    </div>
+
+    <div class="foot-grid">
+      <section aria-labelledby="f-oficina">
+        <h2 id="f-oficina" class="label">Oficina</h2>
+        <address>
+          {business.street}<br />
+          {business.postalCode} {business.locality} ({business.neighborhood}), {business.region}
+        </address>
+        <p class="meta-ink">Junto al metro de Ariz</p>
+        <a class="link-arrow" href={business.googleMaps} rel="noopener" target="_blank">Cómo llegar <Icon name="external" /></a>
+      </section>
+
+      <section aria-labelledby="f-horario">
+        <h2 id="f-horario" class="label">Horario</h2>
+        <dl class="hours">
+          {hoursText.map((h) => (
+            <div><dt>{h.days}</dt><dd class="num">{h.time}</dd></div>
+          ))}
+        </dl>
+        <p class="status-ink" data-office-status>
+          <span class="dot" aria-hidden="true"></span>
+          <span data-office-text>Consulta el horario</span>
+        </p>
+      </section>
+
+      <section aria-labelledby="f-contacto">
+        <h2 id="f-contacto" class="label">Contacto</h2>
+        <ul class="plain">
+          <li><a href={telHref}><Icon name="phone" /> <span class="num">{business.phone}</span></a></li>
+          <li><a href={mailHref}><Icon name="mail" /> {business.email}</a></li>
+          {waHref && <li><a href={waHref} rel="noopener" target="_blank"><Icon name="chat" /> WhatsApp</a></li>}
+          <li><a href={business.instagram} rel="noopener" target="_blank"><Icon name="instagram" /> @mugairerealestate</a></li>
+        </ul>
+        <p class="eu" lang="eu">Euskaraz ere bai.</p>
+      </section>
+
+      <nav aria-labelledby="f-web">
+        <h2 id="f-web" class="label">La web</h2>
+        <ul class="plain">
+          <li><a href="/">Inicio</a></li>
+          {nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+          <li><a href="/valorar-vivienda/">Valorar mi casa</a></li>
+        </ul>
+      </nav>
+    </div>
+
+    <div class="foot-bottom">
+      <Sello class="foot-sello" />
+      <p>© {year} {business.legalName} · CIF {business.cif}</p>
+      <ul class="plain legal">
+        {legalNav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background: var(--c-sala);
+    color: var(--c-luz);
+    padding-block: var(--s-9) var(--s-6);
+  }
+  .site-footer a {
+    text-decoration-color: rgb(242 238 231 / 0.35);
+  }
+  .foot-top {
+    display: grid;
+    gap: var(--s-6);
+    padding-bottom: var(--s-8);
+    border-bottom: var(--line) solid rgb(242 238 231 / 0.18);
+  }
+  .foot-brand {
+    color: var(--c-luz);
+    width: 100%;
+  }
+  .foot-brand :global(.wordmark) {
+    width: 100%;
+    height: auto;
+  }
+  .foot-claim {
+    font-size: var(--step-2);
+    font-stretch: var(--wide);
+    font-weight: 560;
+    letter-spacing: -0.015em;
+    line-height: 1.15;
+    max-width: 30ch;
+    color: #bfbcb6;
+  }
+  .foot-grid {
+    display: grid;
+    gap: var(--s-7) var(--s-6);
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    padding-block: var(--s-7);
+  }
+  .foot-grid .label {
+    margin-bottom: var(--s-4);
+    color: #9b9893;
+  }
+  address {
+    font-style: normal;
+    line-height: 1.55;
+  }
+  .meta-ink {
+    color: #bfbcb6;
+    font-size: var(--step--1);
+    margin: var(--s-2) 0 var(--s-4);
+  }
+  .plain {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.6rem;
+  }
+  .plain a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    text-decoration-color: transparent;
+  }
+  .plain a:hover {
+    text-decoration-color: currentColor;
+  }
+  .hours {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0 0 var(--s-4);
+  }
+  .hours dt {
+    color: #bfbcb6;
+    font-size: var(--step--1);
+  }
+  .hours dd {
+    margin: 0;
+  }
+  .status-ink {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: var(--step--1);
+  }
+  .status-ink .dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    border: 1px solid #9b9893;
+  }
+  .status-ink[data-open='true'] .dot {
+    background: #9fb58c;
+    border-color: #9fb58c;
+  }
+  .status-ink[data-open='true'] [data-office-text] {
+    color: #9fb58c;
+  }
+  .eu {
+    margin-top: var(--s-4);
+    color: #bfbcb6;
+  }
+  .foot-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-4) var(--s-6);
+    padding-top: var(--s-5);
+    border-top: var(--line) solid rgb(242 238 231 / 0.18);
+    font-size: var(--step--1);
+    color: #9b9893;
+  }
+  .foot-bottom :global(.foot-sello) {
+    width: 2.6rem;
+    height: 2.6rem;
+    color: var(--c-luz);
+  }
+  .legal {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-5);
+    margin-left: auto;
+  }
+  /* los créditos suben al final de la película */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .foot-brand {
+        animation-name: creditos;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-duration: auto;
+        animation-timeline: view();
+        animation-range: entry 0% cover 45%;
+      }
+    }
+  }
+  @keyframes creditos {
+    from {
+      opacity: 0.15;
+      transform: translateY(18%);
+    }
+  }
+</style>

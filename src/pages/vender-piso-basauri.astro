@@ -1,0 +1,181 @@
+---
+import Base from '../layouts/Base.astro';
+import Pantalla from '../components/Pantalla.astro';
+import Faq from '../components/Faq.astro';
+import CtaValoracion from '../components/CtaValoracion.astro';
+import Icon from '../components/Icon.astro';
+import fachada from '../assets/fotos/fachada.jpg';
+import { precios } from '../data/precios';
+import { serviceNode, faqNode } from '../lib/seo';
+
+const path = '/vender-piso-basauri/';
+const title = 'Vender tu piso en Basauri: cómo lo hacemos | Mugaire';
+const description = 'Valoración, home staging, fotos, visitas, arras y notaría. Así vendemos pisos en Basauri, Bilbao y alrededores, con trato directo de principio a fin.';
+const eur = (n: number) => new Intl.NumberFormat('es-ES', { useGrouping: 'always' }).format(n);
+
+const pasos = [
+  { t: 'Visita y valoración', d: 'Vemos la casa contigo, sin prisa. Te damos un precio razonado con lo que se pide y lo que se vende en tu zona, y te explicamos qué lo sube y qué lo baja.', tu: 'Si la tienes a mano, la nota simple o la escritura.' },
+  { t: 'Nota de encargo', d: 'Dejamos por escrito qué hacemos, durante cuánto tiempo y cuánto cobramos. Sin letra pequeña y antes de empezar.', tu: 'Tu DNI y los datos de la vivienda.' },
+  { t: 'Plan de preparación', d: 'Recorremos cada estancia y decidimos qué se queda, qué se guarda y qué se arregla antes de las fotos.', tu: 'Nada: lo decidimos contigo.' },
+  { t: 'Home staging, fotos y plano', d: 'Preparamos la casa, la fotografiamos con luz natural y dibujamos su plano. Solo entonces se publica.', tu: 'El certificado energético registrado. Si no lo tienes, te decimos quién puede hacerlo.' },
+  { t: 'Visitas', d: 'Enseñamos la casa en persona o con visita virtual. Después de cada visita te contamos qué ha dicho el comprador.', tu: 'Decidir si quieres estar o prefieres que la enseñemos nosotras.' },
+  { t: 'Oferta y arras', d: 'Negociamos contigo al lado. Cuando hay acuerdo, el contrato de arras recoge el precio, los plazos y el estado de la casa.', tu: 'Tu decisión, con toda la información delante.' },
+  { t: 'Notaría y llaves', d: 'Reunimos los documentos, coordinamos con la notaría y, si la hay, con tu banco para cancelar la hipoteca. Te acompañamos a la firma.', tu: 'El certificado de deudas de la comunidad y el último recibo del IBI.' },
+];
+
+const faq = [
+  { q: '¿Cuánto tarda en venderse un piso en Basauri?', a: 'Depende sobre todo del precio, del estado de la casa y del momento. Después de la valoración te damos una previsión honesta para tu casa en concreto, no una media.' },
+  { q: '¿Puedo vender si todavía estoy pagando la hipoteca?', a: 'Sí. Lo habitual es cancelarla en la misma firma con el dinero de la venta. Lo coordinamos con tu banco y con la notaría.' },
+  { q: '¿Y si el piso es heredado?', a: 'Primero hay que aceptar la herencia e inscribirla. Te explicamos los pasos, los documentos y los impuestos antes de poner la casa a la venta.' },
+  { q: '¿Necesito el certificado energético para anunciar el piso?', a: 'Sí. En Euskadi, además, tiene que estar inscrito en el registro del Gobierno Vasco antes de publicar cualquier anuncio. <a href="/guias/documentos-para-vender-un-piso-en-euskadi/">Todos los documentos, en esta guía</a>.' },
+  { q: '¿Cuánto cobráis?', a: 'Te lo decimos por escrito en la nota de encargo, antes de empezar. El precio que ven los compradores es el precio total de la casa.' },
+  { q: '¿Puedo vender mi piso sin inmobiliaria?', a: 'Claro que sí. Lo que ponemos nosotras es el tiempo, la preparación de la casa, las visitas, la negociación y el papeleo hasta la notaría. Si decides hacerlo por tu cuenta, nuestras guías te pueden servir igual.' },
+];
+---
+<Base
+  title={title}
+  description={description}
+  path={path}
+  crumbs={[{ name: 'Vender tu piso en Basauri', path }]}
+  ogImage="/og/mugaire-fachada.jpg"
+  schema={[
+    serviceNode({ path, name: 'Venta de viviendas en Basauri', serviceType: 'Intermediación inmobiliaria', description }),
+    faqNode(path, faq.map((f) => ({ q: f.q, a: f.a.replace(/<[^>]+>/g, '') }))),
+  ]}
+>
+  <Pantalla
+    src={fachada}
+    alt="Fachada de la oficina de Mugaire en Basauri: toldo de lino con el logo, puerta de cristal y plantas en la entrada"
+    labelledby="h1"
+    position="50% 30%"
+  >
+    <Fragment slot="creditos">La oficina<span class="sep" aria-hidden="true">·</span>Antonio Fernández kalea 11, Basauri</Fragment>
+    <h1 id="h1">Vender tu piso en Basauri, paso a paso</h1>
+    <div class="pantalla-lado">
+      <p class="lede">
+        Desde la oficina de Arizgoiti, junto al metro de Ariz, vendemos pisos en Basauri y en los municipios de alrededor. Este es el camino completo, de la primera visita a la entrega de llaves.
+      </p>
+      <div class="acciones">
+        <a class="btn" href="/valorar-vivienda/">Pedir una valoración <Icon name="arrow" class="arrow" /></a>
+      </div>
+    </div>
+  </Pantalla>
+
+  <section class="section" aria-labelledby="pasos-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="pasos-title">Siete pasos</h2>
+        <p>Y en cada uno, lo que necesitamos de ti.</p>
+      </div>
+      <ol class="pasos-v" role="list">
+        {pasos.map((p, i) => (
+          <li>
+            <span class="n num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{p.t}</h3>
+            <p class="d">{p.d}</p>
+            <p class="tu"><span class="label">Tú</span> {p.tu}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section--lino" aria-labelledby="precios-title">
+    <div class="wrap split">
+      <div class="split-head">
+        <h2 id="precios-title">Lo que se pide hoy en Basauri</h2>
+        <p>Precio medio de oferta por metro cuadrado en {precios.mes}. Es lo que piden los anuncios, no lo que se firma en la notaría: sirve para situarse, no para poner precio a tu casa.</p>
+      </div>
+      <div class="table-wrap">
+        <table class="table">
+          <caption>Fuente: <a href={precios.url} rel="noopener" target="_blank">{precios.fuente}</a>, {precios.mes}.</caption>
+          <thead>
+            <tr><th scope="col">Zona</th><th scope="col" class="num">€/m²</th><th scope="col" class="num">En un año</th></tr>
+          </thead>
+          <tbody>
+            {precios.filas.map((f) => (
+              <tr class:list={{ 'is-strong': f.destacado }}>
+                <th scope="row">{f.zona}</th>
+                <td class="num">{eur(f.eur)}&nbsp;€</td>
+                <td class="num">{f.anual}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight border-top" aria-labelledby="barrios-title">
+    <div class="wrap split">
+      <div class="split-head">
+        <h2 id="barrios-title">Basauri, barrio a barrio</h2>
+      </div>
+      <div class="prose">
+        <p>Ariz y Arizgoiti, Kalero y Basozelai, San Miguel, Pozokoetxe, Kareaga, Urbi, Sarratu, Ibaigane… Cada barrio tiene su comprador. No se vende igual un piso junto al metro que uno con vistas al monte, ni uno con ascensor que uno sin él.</p>
+        <p>
+          Un dato local que conviene saber antes de vender: en Basauri, la plusvalía municipal de 2026 se calcula con un tipo del 7,76 % (11,29 % si has tenido la casa más de 20 años), y en Bilbao, con un 17 %.
+          <a href="/guias/impuestos-al-vender-un-piso-en-bizkaia/">Cómo se calcula y cuándo no se paga</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section border-top" aria-labelledby="faq-title">
+    <div class="wrap split">
+      <div class="split-head">
+        <h2 id="faq-title">Preguntas antes de vender</h2>
+      </div>
+      <Faq items={faq} />
+    </div>
+  </section>
+
+  <CtaValoracion />
+</Base>
+
+<style>
+  .pasos-v {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    border-top: var(--line) solid var(--rule-strong);
+  }
+  .pasos-v li {
+    display: grid;
+    gap: 0.5rem var(--s-6);
+    padding: var(--s-6) 0;
+    border-bottom: var(--line) solid var(--rule);
+  }
+  @media (min-width: 56rem) {
+    .pasos-v li {
+      grid-template-columns: 4rem minmax(12rem, 1fr) minmax(0, 2fr) minmax(0, 1.4fr);
+      align-items: baseline;
+    }
+  }
+  .pasos-v .n {
+    font-size: var(--step-3);
+    font-stretch: var(--wide);
+    font-weight: 650;
+    letter-spacing: -0.035em;
+    line-height: 0.9;
+    color: var(--fg-3);
+  }
+  .pasos-v h3 {
+    font-size: var(--step-2);
+  }
+  .pasos-v .d {
+    color: var(--fg-2);
+    max-width: 52ch;
+  }
+  .pasos-v .tu {
+    font-size: var(--step--1);
+    color: var(--fg-2);
+    padding-left: 0.75rem;
+    border-left: var(--line) solid var(--rule-strong);
+  }
+  .pasos-v .tu .label {
+    display: block;
+    color: var(--fg);
+    margin-bottom: 0.15rem;
+  }
+</style>

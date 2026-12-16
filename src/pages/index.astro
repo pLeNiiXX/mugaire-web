@@ -1,0 +1,672 @@
+---
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Pantalla from '../components/Pantalla.astro';
+import PlanoRecorrido from '../components/PlanoRecorrido.astro';
+import PropertyCard from '../components/PropertyCard.astro';
+import CtaValoracion from '../components/CtaValoracion.astro';
+import Icon from '../components/Icon.astro';
+import cabeceraH from '../assets/cine/cabecera-h.png';
+import socias from '../assets/fotos/socias.jpg';
+import cojin from '../assets/fotos/cojin-monograma.jpg';
+import { business, hoursText } from '../data/site';
+import { serviceNode } from '../lib/seo';
+
+const propiedades = (await getCollection('propiedades')).sort((a, b) => a.data.order - b.data.order);
+const guias = (await getCollection('guias')).sort((a, b) => a.data.order - b.data.order).slice(0, 3);
+
+const title = 'Inmobiliaria en Basauri con home staging | Mugaire';
+const description = 'Preparamos tu casa antes de enseñarla y te acompañamos hasta la notaría. Inmobiliaria con home staging propio en Basauri, junto al metro de Ariz.';
+
+const declaracion = 'La primera visita ya no es en la puerta: es una foto en el móvil. Preparar tu casa es conseguir que esa foto se entienda y apetezca.';
+const palabras = declaracion.split(' ');
+
+const pasos = [
+  { t: 'Visita y valoración', d: 'Vemos la casa contigo y te damos un precio razonado con lo que se pide y se vende en tu zona.' },
+  { t: 'Plan de preparación', d: 'Recorremos cada estancia y decidimos qué se queda, qué se guarda y qué se arregla antes de las fotos.' },
+  { t: 'Home staging', d: 'Preparamos la casa. Casi siempre es cuestión de días, no de obras.' },
+  { t: 'Fotos, plano y anuncio', d: 'Fotografiamos la casa ya lista, dibujamos su plano y la publicamos en los portales.' },
+  { t: 'Visitas', d: 'La enseñamos en persona o con visita virtual, y te contamos qué dice cada comprador.' },
+  { t: 'Oferta y arras', d: 'Negociamos contigo al lado y dejamos por escrito el estado de la casa y las condiciones.' },
+  { t: 'Notaría y llaves', d: 'Reunimos los documentos, coordinamos la firma y te acompañamos hasta entregar las llaves.' },
+];
+
+const gestos = [
+  { t: 'Despejar', d: 'Fuera lo que distrae: fotos de familia, muebles de más, lo que tapa la luz o el paso. El comprador tiene que ver la casa, no tus cosas.' },
+  { t: 'Ordenar', d: 'Cada estancia con un uso claro y el mueble en su sitio, para que se entienda de un vistazo cuánto espacio hay.' },
+  { t: 'Arreglar lo pequeño', d: 'La bombilla fundida, el tirador suelto, la pared marcada. Lo que se arregla en una tarde no debería restar en la oferta.' },
+  { t: 'Vestir', d: 'Lino, madera, una rama de eucalipto, la mesa puesta. Lo justo para que quien entra se imagine viviendo ahí.' },
+];
+
+const resenas = [
+  { q: 'Gracias Vero, porque estos trámites no son sencillos y tú los haces fáciles.', a: 'Patricia R.' },
+  { q: 'Tienen un valor añadido frente a una inmobiliaria tradicional con su servicio de Home Staging.', a: 'Nai' },
+  { q: 'Se ocupan de realizar una actualización de la casa ganando espacio y poniéndola actual por una pequeña inversión.', a: 'Roberto G.' },
+];
+---
+<Base
+  title={title}
+  description={description}
+  path="/"
+  pageType="WebPage"
+  schema={[serviceNode({ path: '/home-staging/', name: 'Home staging para vender tu casa', serviceType: 'Home staging', description: 'Preparación de viviendas para la venta en Basauri, Bilbao y alrededores.' })]}
+>
+  <!-- LA PANTALLA -->
+  <Pantalla
+    src={cabeceraH}
+    alt="Salón preparado por Mugaire: sofá con fundas blancas y cojines de lino, mesa redonda vestida y ventanales abiertos al monte"
+    size="completa"
+    labelledby="hero-title"
+    video={{ av1: '/media/cine/cabecera-1920-av1.mp4', mp4: '/media/cine/cabecera-1600.mp4' }}
+  >
+    <Fragment slot="creditos">
+      Basauri<span class="sep" aria-hidden="true">·</span><a href={business.googleReviews} rel="noopener" target="_blank"><span class="num">{business.rating.value}</span> en Google</a><span class="sep" aria-hidden="true">·</span><span class="estado" data-office-status><span class="dot" aria-hidden="true"></span><span data-office-text>{hoursText[0].days}, {hoursText[0].time}</span></span>
+    </Fragment>
+    <h1 id="hero-title">Le damos aire a tu casa antes de venderla.</h1>
+    <div class="pantalla-lado">
+      <p class="lede">Somos una inmobiliaria de Basauri con home staging propio. Preparamos tu casa estancia a estancia, la fotografiamos y te acompañamos hasta la notaría.</p>
+      <div class="acciones">
+        <a class="btn" href="/valorar-vivienda/">Valorar mi casa <Icon name="arrow" class="arrow" /></a>
+        <a class="btn btn--line" href="#recorrido">Recorrer una casa preparada</a>
+      </div>
+    </div>
+  </Pantalla>
+
+  <!-- LA DECLARACIÓN -->
+  <section class="section--sala declaracion-sec" aria-labelledby="declaracion-title">
+    <div class="wrap">
+      <h2 id="declaracion-title" class="visually-hidden">Por qué preparamos la casa</h2>
+      <p class="declaracion">
+        {palabras.map((w, i) => <span style={`--p:${(i / (palabras.length - 1)).toFixed(3)}`}>{w} </span>)}
+      </p>
+      <a class="link-arrow" href="/home-staging/">Cómo trabajamos el home staging <Icon name="arrow" /></a>
+    </div>
+  </section>
+
+  <!-- QUÉ HACEMOS -->
+  <section class="section" aria-labelledby="staging-title">
+    <div class="wrap staging">
+      <div class="staging-head">
+        <h2 id="staging-title">Qué hacemos con tu casa antes de enseñarla</h2>
+        <figure class="staging-photo obturador">
+          <Image src={cojin} alt="Cojín de lino con el monograma de Mugaire bordado, sobre una butaca" widths={[420, 720, 1000]} sizes="(min-width: 64rem) 32vw, 100vw" />
+        </figure>
+      </div>
+      <div class="staging-list">
+        <ol class="gestos">
+          {gestos.map((g) => (
+            <li>
+              <h3>{g.t}</h3>
+              <p>{g.d}</p>
+            </li>
+          ))}
+        </ol>
+        <aside class="honesto" aria-labelledby="honesto-title">
+          <h3 id="honesto-title">Y lo que no hacemos: tapar.</h3>
+          <p>Preparar una casa es enseñar lo que puede ser, nunca esconder lo que es. Si algo necesita obra, se lo decimos al comprador y queda por escrito en el contrato.</p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- EL RECORRIDO -->
+  <section class="section--sala recorrido-sec" aria-labelledby="recorrido-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="recorrido-title">Recorre una casa que tenemos a la venta</h2>
+        <p>Es el piso de Kalero-Basozelai, a un minuto del metro. Pulsa en el plano o en cada estancia: así lo enseñamos, pieza a pieza.</p>
+      </div>
+      <PlanoRecorrido id="recorrido" />
+      <p class="after-link">
+        <a class="link-arrow" href="/propiedades/piso-kalero-basozelai-basauri/">Ver la ficha completa: 67&nbsp;m², 2 habitaciones, 220.000&nbsp;€ <Icon name="arrow" /></a>
+      </p>
+    </div>
+  </section>
+
+  <!-- EN CARTEL: el rollo -->
+  <section class="section--sala rollo" aria-labelledby="venta-title" data-rollo>
+    <div class="rollo-fijo">
+      <div class="wrap rollo-head">
+        <h2 id="venta-title">Ahora a la venta</h2>
+        <a class="link-arrow" href="/propiedades/">Ver todas las propiedades <Icon name="arrow" /></a>
+      </div>
+      <div class="rollo-pista">
+        {propiedades.map((p) => <PropertyCard entry={p} variant="fotograma" />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- EL MÉTODO -->
+  <section class="section section--lino metodo" aria-labelledby="metodo-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="metodo-title">De la primera visita a la notaría</h2>
+        <p>Siete pasos, siempre las mismas personas al otro lado del teléfono.</p>
+      </div>
+      <ol class="ruta" role="list">
+        {pasos.map((p, i) => (
+          <li>
+            <span class="paso-n num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{p.t}</h3>
+            <p>{p.d}</p>
+          </li>
+        ))}
+      </ol>
+      <div class="ruta-cta">
+        <p>Todo empieza por el paso 01.</p>
+        <a class="btn" href="/valorar-vivienda/">Pedir la valoración <Icon name="arrow" class="arrow" /></a>
+        <a class="link-arrow" href="/vender-piso-basauri/">El método, en detalle <Icon name="arrow" /></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- LA CRÍTICA -->
+  <section class="section--sala personas-sec" aria-labelledby="personas-title">
+    <div class="wrap personas">
+      <figure class="personas-foto obturador">
+        <Image src={socias} alt="Retrato en blanco y negro de las dos socias de Mugaire" widths={[480, 800, 1200]} sizes="(min-width: 64rem) 42vw, 100vw" />
+      </figure>
+      <div class="personas-text">
+        <h2 id="personas-title">Nuestros clientes no hablan de «la inmobiliaria». Hablan de Vero.</h2>
+        <p class="lede">
+          Somos dos, y se nota. Quien te enseña la casa es quien la ha preparado y quien estará en la notaría. Antes nos llamábamos Servifincas Bilbao; como Mugaire hacemos lo que mejor sabemos: preparar cada casa antes de venderla.
+        </p>
+        <ul class="quotes">
+          {resenas.map((r) => (
+            <li>
+              <blockquote><p>«{r.q}»</p></blockquote>
+              <p class="label">{r.a} · reseña en Google</p>
+            </li>
+          ))}
+        </ul>
+        <p class="rating">
+          <span class="num">{business.rating.value}</span> de media en Google, con {business.rating.count} reseñas. <a href={business.googleReviews} rel="noopener" target="_blank">Leerlas todas</a>.
+        </p>
+        <a class="link-arrow" href="/sobre-mugaire/">Quiénes somos <Icon name="arrow" /></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- GUÍAS -->
+  {guias.length > 0 && (
+    <section class="section" aria-labelledby="guias-title">
+      <div class="wrap">
+        <div class="section-head section-head--row">
+          <h2 id="guias-title">Antes de vender, lee esto</h2>
+          <a class="link-arrow" href="/guias/">Todas las guías <Icon name="arrow" /></a>
+        </div>
+        <ul class="guias">
+          {guias.map((g) => (
+            <li>
+              <a href={`/guias/${g.id}/`}>
+                <span class="guia-t">{g.data.title}</span>
+                <span class="guia-d">{g.data.excerpt}</span>
+                <span class="label num">{g.data.readingMinutes} min de lectura</span>
+                <Icon name="arrow" class="guia-flecha" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <CtaValoracion />
+</Base>
+
+<style>
+  /* créditos de la pantalla */
+  .estado {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .estado .dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    border: 1px solid #9b9893;
+  }
+  .estado[data-open='true'] .dot {
+    background: #9fb58c;
+    border-color: #9fb58c;
+  }
+  .estado[data-open='true'] [data-office-text] {
+    color: #9fb58c;
+  }
+
+  /* la declaración: se enciende palabra a palabra al bajar */
+  .declaracion-sec {
+    padding-block: var(--s-9) clamp(5rem, 3rem + 7vw, 10rem);
+  }
+  .declaracion-sec .wrap {
+    display: grid;
+    gap: var(--s-7);
+    justify-items: start;
+  }
+  .declaracion {
+    font-size: var(--step-4);
+    font-stretch: 112%;
+    font-weight: 560;
+    line-height: 1.06;
+    letter-spacing: -0.024em;
+    max-width: 22ch;
+    text-wrap: balance;
+    view-timeline-name: --declaracion;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .declaracion span {
+        animation-name: encender;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-duration: auto;
+        animation-timeline: --declaracion;
+        animation-range: cover calc(14% + var(--p) * 34%) cover calc(20% + var(--p) * 34%);
+      }
+    }
+  }
+  /* apagada, la palabra sigue leyéndose (3,4:1 sobre la sala) */
+  @keyframes encender {
+    from {
+      opacity: 0.4;
+    }
+  }
+
+  /* qué hacemos, en el programa */
+  .staging {
+    display: grid;
+    gap: var(--s-7);
+  }
+  @media (min-width: 64rem) {
+    .staging {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      gap: var(--s-8);
+    }
+    .staging-head {
+      position: sticky;
+      top: calc(var(--header-h) + 2rem);
+    }
+  }
+  .staging-head {
+    display: grid;
+    gap: var(--s-6);
+    align-content: start;
+  }
+  .staging-photo {
+    aspect-ratio: 4 / 5;
+    max-height: 32rem;
+    overflow: hidden;
+    background: var(--bg-2);
+  }
+  .staging-photo :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .staging-list {
+    display: grid;
+    gap: var(--s-7);
+    align-content: start;
+  }
+  .gestos {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    border-top: var(--line) solid var(--rule-strong);
+  }
+  .gestos li {
+    display: grid;
+    gap: 0.5rem;
+    padding: var(--s-6) 0;
+    border-bottom: var(--line) solid var(--rule);
+  }
+  @media (min-width: 40rem) {
+    .gestos li {
+      grid-template-columns: minmax(0, 13rem) 1fr;
+      gap: var(--s-6);
+    }
+  }
+  .gestos h3 {
+    font-size: var(--step-2);
+  }
+  .gestos p {
+    color: var(--fg-2);
+    max-width: 52ch;
+  }
+  .honesto {
+    display: grid;
+    gap: var(--s-4);
+    padding: var(--s-6);
+    background: var(--c-sala);
+    color: var(--c-luz);
+  }
+  .honesto h3 {
+    font-size: var(--step-3);
+    font-stretch: var(--wide);
+    font-weight: 650;
+    letter-spacing: -0.022em;
+    line-height: 1;
+  }
+  .honesto p {
+    max-width: 52ch;
+    color: #bfbcb6;
+  }
+
+  /* recorrido */
+  .recorrido-sec {
+    padding-block: var(--s-9);
+  }
+  .after-link {
+    margin-top: var(--s-6);
+  }
+
+  /* el rollo: las casas pasan de lado como en una moviola */
+  .rollo {
+    padding-block: var(--s-8) var(--s-9);
+    border-top: var(--line) solid var(--rule);
+  }
+  .rollo-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--s-4);
+    margin-bottom: var(--s-7);
+  }
+  .rollo-pista {
+    display: flex;
+    gap: clamp(1rem, 0.5rem + 1.5vw, 2rem);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-inline: var(--gutter);
+    scroll-padding-inline: var(--gutter);
+    scrollbar-width: none;
+  }
+  .rollo-pista::-webkit-scrollbar {
+    display: none;
+  }
+  .rollo-pista > :global(*) {
+    flex: 0 0 min(84vw, 26rem);
+    scroll-snap-align: start;
+  }
+  @media (min-width: 64rem) {
+    .rollo-pista > :global(*) {
+      flex-basis: clamp(26rem, 36vw, 38rem);
+    }
+  }
+  @media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .rollo {
+        height: 240vh;
+        padding: 0;
+        view-timeline-name: --rollo;
+      }
+      .rollo-fijo {
+        position: sticky;
+        top: var(--header-h);
+        height: calc(100svh - var(--header-h));
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        overflow: hidden;
+      }
+      .rollo-pista {
+        width: max-content;
+        overflow: visible;
+        scroll-snap-type: none;
+        animation-name: rollo-pasa;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-duration: auto;
+        animation-timeline: --rollo;
+        animation-range: contain 0% contain 100%;
+      }
+    }
+  }
+  @keyframes rollo-pasa {
+    to {
+      transform: translateX(calc(-100% + 100vw));
+    }
+  }
+
+  /* método */
+  .metodo {
+    overflow: hidden;
+  }
+  .ruta {
+    position: relative;
+    list-style: none;
+    padding: 0 0 0 1.75rem;
+    margin: 0;
+    display: grid;
+    border-left: var(--line) solid var(--rule-strong);
+  }
+  .ruta li {
+    position: relative;
+    display: grid;
+    gap: 0.4rem;
+    align-content: start;
+    padding: 0 0 var(--s-6);
+  }
+  @media (min-width: 64rem) {
+    .ruta {
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: var(--s-5);
+      padding: var(--s-6) 0 0;
+      border-left: 0;
+      border-top: var(--line) solid var(--rule);
+    }
+    .ruta::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: -1px;
+      height: 2px;
+      background: var(--fg);
+      transform-origin: left;
+    }
+    .ruta li {
+      padding: 0;
+    }
+  }
+  @media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .ruta::before {
+        animation-name: ruta-avanza;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-duration: auto;
+        animation-timeline: view();
+        animation-range: cover 15% cover 55%;
+      }
+    }
+  }
+  @keyframes ruta-avanza {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  .paso-n {
+    font-size: var(--step-4);
+    font-stretch: var(--wide);
+    font-weight: 650;
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    color: var(--fg);
+  }
+  .ruta h3 {
+    font-size: var(--step-0);
+    font-stretch: 104%;
+    font-weight: 640;
+    letter-spacing: 0;
+    line-height: 1.25;
+    margin-top: 0.35rem;
+  }
+  .ruta p {
+    font-size: var(--step--1);
+    color: var(--fg-2);
+  }
+  .ruta-cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-4) var(--s-5);
+    margin-top: var(--s-8);
+    padding-top: var(--s-5);
+    border-top: var(--line) solid var(--rule);
+  }
+  .ruta-cta p {
+    font-size: var(--step-2);
+    font-stretch: var(--wide);
+    font-weight: 620;
+    letter-spacing: -0.015em;
+    line-height: 1.1;
+    margin-right: auto;
+  }
+
+  .section-head--row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--s-4);
+    max-width: none;
+  }
+
+  /* la crítica */
+  .personas-sec {
+    padding-block: var(--s-9);
+  }
+  .personas {
+    display: grid;
+    gap: var(--s-7);
+    align-items: start;
+  }
+  @media (min-width: 64rem) {
+    .personas {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      gap: var(--s-8);
+    }
+    .personas-foto {
+      position: sticky;
+      top: calc(var(--header-h) + 2rem);
+    }
+  }
+  .personas-foto {
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    background: var(--bg-2);
+  }
+  .personas-foto :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 30%;
+  }
+  .personas-text {
+    display: grid;
+    gap: var(--s-6);
+  }
+  .quotes {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    border-top: var(--line) solid var(--rule-strong);
+  }
+  .quotes li {
+    padding: var(--s-6) 0;
+    border-bottom: var(--line) solid var(--rule);
+    display: grid;
+    gap: var(--s-3);
+  }
+  .quotes blockquote p {
+    font-size: var(--step-2);
+    font-stretch: 106%;
+    font-weight: 430;
+    line-height: 1.22;
+    letter-spacing: -0.012em;
+  }
+  .quotes .label {
+    color: var(--fg-3);
+  }
+  .rating {
+    color: var(--fg-2);
+  }
+
+  /* guías: filas que se invierten al pasar */
+  .guias {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    border-top: var(--line) solid var(--rule-strong);
+  }
+  .guias a {
+    position: relative;
+    display: grid;
+    gap: 0.5rem var(--s-6);
+    padding: var(--s-6) 3rem var(--s-6) 0;
+    border-bottom: var(--line) solid var(--rule);
+    text-decoration: none;
+    transition: background-color 0.4s var(--ease-out), color 0.4s var(--ease-out);
+  }
+  .guias a > :not(:global(.guia-flecha)) {
+    transition: transform 0.4s var(--ease-out);
+  }
+  .guias a:hover > :not(:global(.guia-flecha)) {
+    transform: translateX(var(--s-5));
+  }
+  @media (min-width: 60rem) {
+    .guias a {
+      grid-template-columns: minmax(0, 6fr) minmax(0, 5fr) auto;
+      align-items: baseline;
+    }
+  }
+  .guias a:hover {
+    background: var(--fg);
+    color: var(--bg);
+  }
+  .guia-t {
+    font-size: var(--step-2);
+    font-stretch: 110%;
+    font-weight: 620;
+    letter-spacing: -0.015em;
+    line-height: 1.1;
+  }
+  .guia-d {
+    color: inherit;
+    opacity: 0.8;
+    font-size: var(--step--1);
+  }
+  .guias :global(.guia-flecha) {
+    position: absolute;
+    right: var(--s-4);
+    top: 50%;
+    width: 1.4rem;
+    height: 1.4rem;
+    transform: translateY(-50%);
+    transition: transform 0.4s var(--ease-out);
+  }
+  .guias a:hover :global(.guia-flecha) {
+    transform: translate(4px, -50%);
+  }
+</style>
+
+<script>
+  // En el rollo fijo, el foco de teclado trae la casa a la vista
+  const rollo = document.querySelector<HTMLElement>('[data-rollo]');
+  if (rollo) {
+    rollo.addEventListener('focusin', (e) => {
+      if (getComputedStyle(rollo.querySelector('.rollo-pista')!).animationName === 'none') return;
+      const items = [...rollo.querySelectorAll('.rollo-pista > *')];
+      const i = items.findIndex((el) => el.contains(e.target as Node));
+      if (i < 0) return;
+      const top = rollo.getBoundingClientRect().top + window.scrollY;
+      const recorrido = rollo.offsetHeight - window.innerHeight;
+      window.scrollTo({ top: top + recorrido * (i / Math.max(1, items.length - 1)), behavior: 'instant' as ScrollBehavior });
+    });
+  }
+</script>

@@ -1,0 +1,487 @@
+---
+/**
+ * Recorrido por estancias del piso de Kalero-Basozelai (Basauri).
+ * El plano está redibujado a partir de la lámina «PLANO VIVIENDA» que Mugaire publicó en idealista (anuncio 112003640).
+ * Las fotos son las del anuncio. Pestañas accesibles: el plano es la leyenda visual; la lista de estancias, el control.
+ */
+import { Image } from 'astro:assets';
+import sala from '../assets/propiedades/kalero/17.jpg';
+import cocina from '../assets/propiedades/kalero/01.jpg';
+import principal from '../assets/propiedades/kalero/24.jpg';
+import auxiliar from '../assets/propiedades/kalero/09.jpg';
+import bano from '../assets/propiedades/kalero/28.jpg';
+import balcon from '../assets/propiedades/kalero/30.jpg';
+import Sello from './Sello.astro';
+
+interface Props {
+  id?: string;
+  compact?: boolean;
+}
+const { id = 'recorrido', compact = false } = Astro.props;
+
+const rooms = [
+  { key: 'sala', name: 'Salón', photo: sala, alt: 'Salón del piso de Kalero con sofá gris, cojines de lino y mesa auxiliar de madera', note: 'Ventana al exterior y sol de tarde. Si se abre el pasillo, salón y cocina pueden quedar en una sola pieza.' },
+  { key: 'cocina', name: 'Cocina', photo: cocina, alt: 'Cocina recién reformada en blanco y gris con encimera clara', note: 'Recién reformada y pensada para guardar. Es independiente y sale a un balcón pequeño.' },
+  { key: 'principal', name: 'Dormitorio principal', photo: principal, alt: 'Dormitorio principal con cama doble, colcha de color arena y armario de puertas correderas', note: 'Amplio, con armario empotrado de puertas correderas y ventana a dos fachadas.' },
+  { key: 'auxiliar', name: 'Dormitorio auxiliar', photo: auxiliar, alt: 'Segundo dormitorio con cama, cojines de rayas y escritorio junto a la ventana', note: 'Junto al baño. Hay sitio para la cama y para un escritorio de teletrabajo.' },
+  { key: 'bano', name: 'Baño', photo: bano, alt: 'Baño con plato de ducha, lavabo con mueble y paredes de mármol oscuro', note: 'Con ducha y ventana: ventila bien y no se condensa.' },
+  { key: 'balcon', name: 'Balcón', photo: balcon, alt: 'Balcón pequeño con suelo de césped artificial visto desde la cocina', note: 'Sale de la cocina. Cabe una silla y el sol de la tarde.' },
+];
+---
+<div class:list={['recorrido', { 'recorrido--compact': compact }]} data-recorrido id={id}>
+  <div class="plan-sheet sheet" data-draw>
+    <div class="plan-box">
+    <svg class="plan" viewBox="-28 -28 620 740" role="img" aria-labelledby={`${id}-plan-title`}>
+      <title id={`${id}-plan-title`}>Plano del piso de Kalero-Basozelai: salón, cocina, dos dormitorios, baño, pasillo y balcón</title>
+
+      <!-- estancias (zonas pulsables) -->
+      <g class="rooms">
+        <rect class="room" data-room="auxiliar" x="14" y="14" width="222" height="299" />
+        <rect class="room" data-room="bano" x="248" y="14" width="95" height="207" />
+        <rect class="room" data-room="principal" x="355" y="14" width="194" height="309" />
+        <rect class="room" data-room="sala" x="14" y="325" width="222" height="286" />
+        <rect class="room room--static" x="248" y="233" width="95" height="378" />
+        <rect class="room" data-room="cocina" x="355" y="335" width="194" height="276" />
+        <rect class="room" data-room="balcon" x="418" y="625" width="110" height="63" />
+      </g>
+
+      <!-- muros (poché) -->
+      <g class="walls">
+        <path d="M0 0H96V14H0Z M166 0H264V14H166Z M323 0H423V14H323Z M488 0H563V14H488Z" />
+        <path d="M0 14H14V455H0Z M0 530H14V625H0Z" />
+        <path d="M549 14H563V150H549Z M549 225H563V435H549Z M549 510H563V611H549Z" />
+        <path d="M0 611H283V625H0Z M338 611H433V625H338Z M503 611H563V625H503Z" />
+        <path d="M236 14H248V235H236Z M236 313H248V325H236Z M236 395H248V611H236Z" />
+        <path d="M343 14H355V245H343Z M343 323H355V335H343Z M343 395H355V611H343Z" />
+        <path d="M14 313H236V325H14Z" />
+        <path d="M355 323H549V335H355Z" />
+        <path d="M248 221H253V233H248Z M305 221H343V233H305Z" />
+      </g>
+
+      <!-- ventanas -->
+      <g class="windows">
+        <rect x="96" y="0" width="70" height="14" /><line x1="96" y1="7" x2="166" y2="7" />
+        <rect x="264" y="0" width="59" height="14" /><line x1="264" y1="7" x2="323" y2="7" />
+        <rect x="423" y="0" width="65" height="14" /><line x1="423" y1="7" x2="488" y2="7" />
+        <rect x="0" y="455" width="14" height="75" /><line x1="7" y1="455" x2="7" y2="530" />
+        <rect x="549" y="150" width="14" height="75" /><line x1="556" y1="150" x2="556" y2="225" />
+        <rect x="549" y="435" width="14" height="75" /><line x1="556" y1="435" x2="556" y2="510" />
+        <rect x="433" y="611" width="70" height="14" /><line x1="433" y1="618" x2="503" y2="618" />
+      </g>
+
+      <!-- puertas: hoja abierta y giro -->
+      <g class="doors">
+        <path d="M236 235H158 M158 235A78 78 0 0 0 236 313" />
+        <path d="M236 395H166 M166 395A70 70 0 0 1 236 325" />
+        <path d="M355 245H433 M433 245A78 78 0 0 1 355 323" />
+        <path d="M355 395H415 M415 395A60 60 0 0 0 355 335" />
+        <path d="M253 221V169 M253 169A52 52 0 0 1 305 221" />
+        <path d="M338 611V556 M338 556A55 55 0 0 0 283 611" />
+      </g>
+
+      <!-- balcón: barandilla -->
+      <path class="railing" d="M418 625V688H528V625" />
+
+      <!-- rótulos: el mismo nombre que en las pestañas y la galería -->
+      <g class="labels" aria-hidden="true">
+        <text x="125" y="160">DORMITORIO</text><text x="125" y="182">AUXILIAR</text>
+        <text x="295.5" y="118">BAÑO</text>
+        <text x="452" y="160">DORMITORIO</text><text x="452" y="182">PRINCIPAL</text>
+        <text x="125" y="472">SALÓN</text>
+        <text x="295.5" y="470">PASILLO</text>
+        <text x="452" y="477">COCINA</text>
+        <text x="490" y="661">BALCÓN</text>
+      </g>
+
+      <!-- llamadas de vista: el número de cada foto, como en un plano de obra -->
+      <g class="callouts" aria-hidden="true">
+        <g class="callout" data-room="sala" transform="translate(42 353)"><circle r="13" /><text dy="0.36em">01</text></g>
+        <g class="callout" data-room="cocina" transform="translate(525 363)"><circle r="13" /><text dy="0.36em">02</text></g>
+        <g class="callout" data-room="principal" transform="translate(383 42)"><circle r="13" /><text dy="0.36em">03</text></g>
+        <g class="callout" data-room="auxiliar" transform="translate(42 42)"><circle r="13" /><text dy="0.36em">04</text></g>
+        <g class="callout" data-room="bano" transform="translate(276 42)"><circle r="13" /><text dy="0.36em">05</text></g>
+        <g class="callout" data-room="balcon" transform="translate(396 656)"><circle r="13" /><text dy="0.36em">06</text></g>
+      </g>
+    </svg>
+    </div>
+    <div class="sheet__title plan-title">
+      <span class="label">Kalero-Basozelai, Basauri</span>
+      <span class="label num">67&nbsp;<span class="unit">m²</span></span>
+      <span class="label">Redibujado sin escala</span>
+      <span class="stamp" aria-hidden="true"><Sello /></span>
+    </div>
+  </div>
+
+  <div class="vistas">
+    <div class="tabs" role="tablist" aria-label="Estancias del piso">
+      {rooms.map((r, i) => (
+        <button
+          type="button"
+          role="tab"
+          id={`${id}-tab-${r.key}`}
+          aria-controls={`${id}-panel-${r.key}`}
+          aria-selected={i === 0 ? 'true' : 'false'}
+          tabindex={i === 0 ? 0 : -1}
+          data-room={r.key}
+        >
+          <span class="tab-n num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          {r.name}
+        </button>
+      ))}
+    </div>
+
+    {rooms.map((r, i) => (
+      <div
+        class="panel"
+        role="tabpanel"
+        id={`${id}-panel-${r.key}`}
+        aria-labelledby={`${id}-tab-${r.key}`}
+        hidden={i !== 0}
+        tabindex="0"
+      >
+        <figure>
+          <div class="photo">
+            <Image
+              src={r.photo}
+              alt={r.alt}
+              widths={[480, 760, 1100, 1500]}
+              sizes="(min-width: 64rem) 46vw, 100vw"
+              loading={i === 0 ? 'eager' : 'lazy'}
+            />
+          </div>
+          <figcaption>
+            <span class="label num">Vista {String(i + 1).padStart(2, '0')} · {r.name}</span>
+            <p>{r.note}</p>
+          </figcaption>
+        </figure>
+      </div>
+    ))}
+  </div>
+</div>
+
+<style>
+  .recorrido {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-6);
+    align-items: start;
+  }
+  .vistas {
+    min-width: 0;
+  }
+  @media (min-width: 64rem) {
+    .recorrido {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      gap: var(--s-7);
+    }
+  }
+
+  .plan-sheet {
+    padding: clamp(0.75rem, 2vw, 1.75rem) clamp(0.75rem, 2vw, 1.75rem) 0;
+    background: var(--bg-2);
+  }
+  .plan {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    margin-bottom: clamp(0.75rem, 2vw, 1.5rem);
+  }
+  .plan-title {
+    margin-inline: calc(clamp(0.75rem, 2vw, 1.75rem) * -1);
+    grid-auto-columns: 1fr auto auto auto;
+  }
+  /* en el móvil, el nombre del piso ocupa su propia fila */
+  @media (max-width: 40rem) {
+    .plan-title {
+      grid-auto-flow: row;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+    }
+    .plan-title > :first-child {
+      grid-column: 1 / -1;
+      border-bottom: var(--line) solid var(--rule);
+    }
+    .plan-title > :nth-child(2) {
+      border-left: 0;
+    }
+  }
+
+  .room {
+    fill: transparent;
+    cursor: pointer;
+    transition: fill 0.35s var(--ease-out);
+  }
+  .room--static {
+    cursor: default;
+  }
+  .room:not(.room--static):hover {
+    fill: var(--tint);
+    fill-opacity: 0.55;
+  }
+  .room.is-active,
+  .room.is-active:hover {
+    fill: var(--tint);
+  }
+  .walls {
+    fill: var(--fg);
+    pointer-events: none;
+  }
+  .windows rect {
+    fill: var(--bg-2);
+    stroke: var(--fg);
+    stroke-width: 1;
+  }
+  .windows line,
+  .doors,
+  .railing {
+    fill: none;
+    stroke: var(--fg);
+    stroke-width: 1;
+    pointer-events: none;
+  }
+  .windows {
+    pointer-events: none;
+  }
+  .labels text {
+    font-family: var(--sans);
+    font-stretch: 78%;
+    font-weight: 600;
+    font-size: 13.5px;
+    letter-spacing: 0.12em;
+    text-anchor: middle;
+    fill: var(--fg);
+    pointer-events: none;
+  }
+  .callout {
+    cursor: pointer;
+  }
+  .callout circle {
+    fill: var(--bg-2);
+    stroke: var(--fg);
+    stroke-width: 1;
+    transition: fill 0.3s var(--ease-out);
+  }
+  .callout text {
+    font-family: var(--sans);
+    font-stretch: 78%;
+    font-weight: 600;
+    font-size: 13.5px;
+    text-anchor: middle;
+    fill: var(--fg);
+    pointer-events: none;
+  }
+  .callout.is-active circle {
+    fill: var(--fg);
+  }
+  .callout.is-active text {
+    fill: var(--bg);
+  }
+  /* el dibujo encoge con su columna: rótulos y números crecen para leerse a 10 px o más */
+  .plan-box {
+    container: plano / inline-size;
+  }
+  @container plano (max-width: 462px) {
+    .labels text {
+      font-size: 17px;
+      letter-spacing: 0.06em;
+    }
+    .callout circle,
+    .callout text {
+      transform: scale(1.25);
+    }
+  }
+  @container plano (max-width: 370px) {
+    .labels text {
+      font-size: 20px;
+      letter-spacing: 0.03em;
+    }
+    .callout circle,
+    .callout text {
+      transform: scale(1.45);
+    }
+    .callout text {
+      font-size: 14.5px;
+    }
+  }
+  .plan-title {
+    align-items: center;
+  }
+  .unit {
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .stamp {
+    display: grid;
+    place-items: center;
+    padding: 0.25rem 0.6rem !important;
+  }
+  .stamp :global(.sello) {
+    width: 1.9rem;
+    height: 1.9rem;
+    color: var(--fg);
+  }
+
+  /* el plano se dibuja una vez al entrar en pantalla */
+  :global(.js) .will-draw .plan {
+    clip-path: inset(0 100% 0 0);
+  }
+  :global(.js) .will-draw.is-drawn .plan {
+    clip-path: inset(0 0 0 0);
+    transition: clip-path 1.4s var(--ease-in-out);
+  }
+
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-top: var(--line) solid var(--rule-strong);
+    border-bottom: var(--line) solid var(--rule);
+    margin-bottom: var(--s-5);
+  }
+  @media (min-width: 30rem) {
+    .tabs {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .tabs button {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.45rem;
+    min-height: 2.9rem;
+    padding: 0.7rem 0.8rem;
+    background: transparent;
+    border: 0;
+    border-right: var(--line) solid var(--rule);
+    border-bottom: var(--line) solid var(--rule);
+    border-radius: 0;
+    font-size: var(--step--1);
+    font-weight: 500;
+    text-align: left;
+    transition: background-color 0.25s var(--ease-out);
+  }
+  .tabs button:nth-child(2n) {
+    border-right: 0;
+  }
+  .tabs button:nth-last-child(-n + 2) {
+    border-bottom: 0;
+  }
+  @media (min-width: 30rem) {
+    .tabs button:nth-child(2n) {
+      border-right: var(--line) solid var(--rule);
+    }
+    .tabs button:nth-child(3n) {
+      border-right: 0;
+    }
+    .tabs button:nth-last-child(-n + 2) {
+      border-bottom: var(--line) solid var(--rule);
+    }
+    .tabs button:nth-last-child(-n + 3) {
+      border-bottom: 0;
+    }
+  }
+  .tabs button:hover {
+    background: var(--tint);
+  }
+  /* la estancia activa se invierte */
+  .tabs button[aria-selected='true'] {
+    background: var(--fg);
+    color: var(--bg);
+    font-weight: 620;
+  }
+  .tabs button[aria-selected='true'] .tab-n {
+    color: inherit;
+    opacity: 0.7;
+  }
+  .tab-n {
+    font-size: var(--step--2);
+    color: var(--fg-3);
+  }
+  .tabs button:focus-visible {
+    outline-offset: -3px;
+  }
+  .panel:focus-visible {
+    outline-offset: 4px;
+  }
+  .photo {
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: var(--bg-2);
+  }
+  .photo :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  figcaption {
+    display: grid;
+    gap: 0.4rem;
+    padding-top: var(--s-4);
+    max-width: 52ch;
+  }
+  figcaption p {
+    font-size: var(--step-1);
+    line-height: 1.45;
+  }
+  :global(.js) .panel:not([hidden]) .photo :global(img) {
+    animation: vista-in 0.6s var(--ease-out);
+  }
+  @keyframes vista-in {
+    from {
+      clip-path: inset(0 0 0 12%);
+      opacity: 0.6;
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+      opacity: 1;
+    }
+  }
+
+  .recorrido--compact .plan-sheet {
+    max-width: 30rem;
+  }
+</style>
+
+<script>
+  function initRecorrido(root: HTMLElement) {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const rooms = [...root.querySelectorAll<SVGRectElement>('.room[data-room]')];
+    const callouts = [...root.querySelectorAll<SVGGElement>('.callout[data-room]')];
+    const tablist = root.querySelector<HTMLElement>('[role="tablist"]')!;
+    const select = (key: string, focus = false, user = true) => {
+      tabs.forEach((t) => {
+        const on = t.dataset.room === key;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        const panel = document.getElementById(t.getAttribute('aria-controls')!);
+        if (panel) panel.hidden = !on;
+        if (on && focus) t.focus({ preventScroll: true });
+        // solo desplaza la fila de pestañas (móvil), nunca la página, y solo si lo pide el usuario
+        if (on && user && tablist.scrollWidth > tablist.clientWidth) {
+          const left = t.offsetLeft - tablist.offsetLeft;
+          if (left < tablist.scrollLeft || left + t.offsetWidth > tablist.scrollLeft + tablist.clientWidth) {
+            tablist.scrollTo({ left: Math.max(0, left - 16), behavior: 'smooth' });
+          }
+        }
+      });
+      rooms.forEach((r) => r.classList.toggle('is-active', r.dataset.room === key));
+      callouts.forEach((c) => c.classList.toggle('is-active', c.dataset.room === key));
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(t.dataset.room!));
+      t.addEventListener('keydown', (e) => {
+        const k = e.key;
+        let n = -1;
+        if (k === 'ArrowRight' || k === 'ArrowDown') n = (i + 1) % tabs.length;
+        else if (k === 'ArrowLeft' || k === 'ArrowUp') n = (i - 1 + tabs.length) % tabs.length;
+        else if (k === 'Home') n = 0;
+        else if (k === 'End') n = tabs.length - 1;
+        if (n >= 0) {
+          e.preventDefault();
+          select(tabs[n].dataset.room!, true);
+        }
+      });
+    });
+    rooms.forEach((r) => r.addEventListener('click', () => select(r.dataset.room!)));
+    callouts.forEach((c) => c.addEventListener('click', () => select(c.dataset.room!)));
+    select(tabs[0].dataset.room!, false, false);
+  }
+  document.querySelectorAll<HTMLElement>('[data-recorrido]').forEach(initRecorrido);
+</script>

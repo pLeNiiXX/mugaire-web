@@ -1,0 +1,55 @@
+---
+/**
+ * El cartel de estreno de cada casa: créditos en letra muy estrecha, como el bloque de un cartel de cine.
+ * Solo nombra lo que hace Mugaire con la casa (preparación, fotos, plano) y su referencia.
+ */
+interface Props {
+  reference: string;
+  hasPlan?: boolean;
+  compact?: boolean;
+}
+const { reference, hasPlan = false, compact = false } = Astro.props;
+const creditos = [
+  ['Preparada por', 'Mugaire'],
+  ['Fotos', 'Mugaire'],
+  ...(hasPlan && !compact ? [['Plano', 'Mugaire']] : []),
+  ['Ref.', reference],
+];
+---
+<p class:list={['cartel', { 'cartel--compact': compact }]}>
+  {creditos.map(([rol, nombre]) => (
+    <span class="credito"><span class="rol">{rol}</span> <span class="nombre">{nombre}</span></span>
+  ))}
+</p>
+<style>
+  .cartel {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.15rem 1.1rem;
+    font-stretch: 62%;
+    text-transform: uppercase;
+    line-height: 1.1;
+    color: var(--fg-2);
+  }
+  .credito {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.35em;
+    white-space: nowrap;
+  }
+  .rol {
+    font-size: 0.66rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    color: var(--fg-3);
+  }
+  .nombre {
+    font-size: 1.05rem;
+    font-weight: 640;
+    letter-spacing: 0.04em;
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+  .cartel--compact .nombre {
+    font-size: 0.92rem;
+  }
+</style>

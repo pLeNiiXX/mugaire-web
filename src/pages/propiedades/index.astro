@@ -1,0 +1,79 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PropertyCard from '../../components/PropertyCard.astro';
+import CtaValoracion from '../../components/CtaValoracion.astro';
+import Icon from '../../components/Icon.astro';
+import { business } from '../../data/site';
+import { abs } from '../../lib/seo';
+
+const path = '/propiedades/';
+const title = 'Pisos en venta en Basauri, Bilbao y Zaratamo | Mugaire';
+const description = 'Pisos en venta en Basauri, Santutxu (Bilbao) y Zaratamo, con fotos de la casa preparada, plano cuando lo hay y certificado energético en cada ficha.';
+const propiedades = (await getCollection('propiedades')).sort((a, b) => a.data.order - b.data.order);
+
+const itemList = {
+  '@type': 'ItemList',
+  '@id': `${abs(path)}#lista`,
+  itemListElement: propiedades.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: abs(`/propiedades/${p.id}/`), name: p.data.title })),
+};
+---
+<Base title={title} description={description} path={path} pageType="CollectionPage" crumbs={[{ name: 'Propiedades', path }]} schema={[itemList]}>
+  <section class="page-hero wrap" aria-labelledby="h1">
+    <h1 id="h1">Pisos en venta</h1>
+    <p class="lede">Cuatro casas con su ficha completa: todas las fotos, el plano cuando lo tenemos y el certificado energético. Así las enseñamos, después de <a href="/home-staging/">prepararlas</a>.</p>
+  </section>
+
+  <section class="section--sala cartelera" aria-label="Listado de pisos">
+    <div class="wrap">
+      <div class="cards-lg">
+        {propiedades.map((p, i) => <PropertyCard entry={p} headingLevel="h2" eager={i < 1} variant="estreno" />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight" aria-labelledby="otros">
+    <div class="wrap split">
+      <div class="split-head">
+        <h2 id="otros">También locales y garajes</h2>
+      </div>
+      <div class="prose">
+        <p>Tenemos locales en venta en el centro de Basauri y en Amorebieta-Etxano, un local en alquiler en Basauri y plazas de garaje en Basauri y Etxebarri.</p>
+        <p><a class="link-arrow" href={business.idealista} rel="noopener" target="_blank">Verlos en nuestro perfil de idealista <Icon name="external" /></a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section border-top" id="certificado-energetico" aria-labelledby="cee">
+    <div class="wrap split">
+      <div class="split-head">
+        <h2 id="cee">El certificado energético, en claro</h2>
+        <p>Por ley, toda casa que se anuncia tiene que enseñar su calificación energética. Esto es lo que significa.</p>
+      </div>
+      <div class="prose">
+        <p><strong>Qué es.</strong> Un documento que firma un técnico y que califica la vivienda con una letra de la A (la más eficiente) a la G (la menos), según la energía que consume y el CO₂ que emite. Es obligatorio para vender o alquilar una vivienda.</p>
+        <p><strong>Cuánto dura.</strong> Diez años como máximo, y cinco si la calificación es G.</p>
+        <p><strong>En Euskadi, además</strong>, tiene que estar inscrito en el Registro de Certificados de Eficiencia Energética del Gobierno Vasco antes de publicar cualquier anuncio. La etiqueta lleva el número de registro, y quien anuncia la casa tiene que darlo a cualquiera que lo pida.</p>
+        <p><strong>Al vender</strong>, el certificado registrado y su etiqueta se entregan al comprador y se unen al contrato. La notaría hace constar si se han entregado.</p>
+        <p>
+          <span class="meta">
+            Fuentes: <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2021-9176" rel="noopener" target="_blank">Real Decreto 390/2021</a> (arts. 3, 13, 15 y 17) y
+            <a href="https://www.legegunea.euskadi.eus/eli/es-pv/d/2019/02/26/25/dof/spa/html/webleg00-preview/es/" rel="noopener" target="_blank">Decreto 25/2019 del Gobierno Vasco</a> (arts. 4, 7, 21 y 34). Consultadas el 28/09/2026.
+          </span>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <CtaValoracion title="¿Quieres vender la tuya?" />
+</Base>
+
+<style>
+  .cartelera {
+    padding-block: var(--s-6) var(--s-9);
+  }
+  .cards-lg {
+    display: grid;
+    gap: var(--s-9);
+  }
+</style>

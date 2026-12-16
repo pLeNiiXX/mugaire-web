@@ -1,0 +1,134 @@
+---
+import Base from '../layouts/Base.astro';
+import Formulario from '../components/Formulario.astro';
+import Faq from '../components/Faq.astro';
+import Icon from '../components/Icon.astro';
+import { precios } from '../data/precios';
+import { business, telHref } from '../data/site';
+import { serviceNode, faqNode } from '../lib/seo';
+
+const path = '/valorar-vivienda/';
+const title = '¿Cuánto vale tu piso en Basauri? Valoración | Mugaire';
+const description = 'Te damos un precio razonado después de ver tu casa: con lo que se pide y se vende en tu zona y lo que haríamos para prepararla. Basauri, Bilbao y alrededores.';
+const eur = (n: number) => new Intl.NumberFormat('es-ES', { useGrouping: 'always' }).format(n);
+
+const faq = [
+  { q: '¿Qué diferencia hay entre valorar y tasar un piso?', a: 'La tasación es un informe oficial que hace una sociedad de tasación homologada, normalmente porque lo pide el banco para una hipoteca. La valoración es nuestro precio de mercado para vender: cuánto creemos que se puede pedir y cuánto se puede cerrar. <a href="/guias/valorar-o-tasar-un-piso/">Más, en esta guía</a>.' },
+  { q: '¿Por qué tenéis que ver la casa?', a: 'Porque dos pisos iguales en papel pueden valer muy distinto: la luz, la altura, el ascensor, el estado de la cocina y del baño o cómo está distribuido cambian el precio. Con una calculadora solo sale una media.' },
+  { q: '¿Me comprometo a algo al pedir la valoración?', a: 'No. Te damos el precio y lo que haríamos para prepararla; tú decides si quieres vender, cuándo y con quién.' },
+  { q: '¿Qué necesito tener a mano?', a: 'Los metros aproximados, el año del edificio y, si la tienes, la nota simple o la escritura. Si no, no pasa nada: lo miramos juntos.' },
+];
+---
+<Base
+  title={title}
+  description={description}
+  path={path}
+  crumbs={[{ name: 'Valorar tu vivienda', path }]}
+  schema={[
+    serviceNode({ path, name: 'Valoración de viviendas para la venta', serviceType: 'Valoración inmobiliaria', description }),
+    faqNode(path, faq.map((f) => ({ q: f.q, a: f.a.replace(/<[^>]+>/g, '') }))),
+  ]}
+>
+  <section class="page-hero wrap" aria-labelledby="h1">
+    <h1 id="h1">¿Cuánto vale tu piso? Te lo decimos después de verlo.</h1>
+    <p class="lede">
+      Una valoración de verdad no sale de una calculadora. Miramos lo que se pide y se vende en tu zona, vemos la casa contigo y te damos un precio razonado, con lo que haríamos para prepararla.
+    </p>
+  </section>
+
+  <section class="section section--tight border-top" aria-label="Formulario de valoración">
+    <div class="wrap val">
+      <div class="val-info">
+        <ol class="rule-list" role="list">
+          <li>
+            <span class="n num" aria-hidden="true">01</span>
+            <h2 class="val-h">Nos dejas los datos</h2>
+            <p>Con la calle y los metros nos basta para empezar a mirar precios.</p>
+          </li>
+          <li>
+            <span class="n num" aria-hidden="true">02</span>
+            <h2 class="val-h">Vemos la casa contigo</h2>
+            <p>Te llamamos en horario de oficina para quedar el día que te venga bien.</p>
+          </li>
+          <li>
+            <span class="n num" aria-hidden="true">03</span>
+            <h2 class="val-h">Te damos el precio</h2>
+            <p>Razonado, con los datos de la zona y lo que haríamos para prepararla. Sin compromiso.</p>
+          </li>
+        </ol>
+        <p class="prefer">
+          ¿Prefieres hablar? <a href={telHref}><span class="num">{business.phone}</span></a>. De lunes a viernes, de 9:00 a 13:30 y de 16:00 a 19:30.
+        </p>
+      </div>
+      <div class="val-form sheet">
+        <Formulario kind="valoracion" id="form-valoracion" />
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--lino border-top" aria-labelledby="precios-title">
+    <div class="wrap split">
+      <div class="split-head">
+        <h2 id="precios-title">Precios de referencia</h2>
+        <p>Precio medio de oferta por metro cuadrado. Es lo que piden los anuncios, no lo que se firma: sirve para situarse, no para poner precio a una casa concreta.</p>
+      </div>
+      <div class="table-wrap">
+        <table class="table">
+          <caption>Fuente: <a href={precios.url} rel="noopener" target="_blank">{precios.fuente}</a>, {precios.mes}.</caption>
+          <thead>
+            <tr><th scope="col">Zona</th><th scope="col" class="num">€/m²</th><th scope="col" class="num">En un año</th></tr>
+          </thead>
+          <tbody>
+            {precios.filas.map((f) => (
+              <tr class:list={{ 'is-strong': f.destacado }}>
+                <th scope="row">{f.zona}</th>
+                <td class="num">{eur(f.eur)}&nbsp;€</td>
+                <td class="num">{f.anual}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section border-top" aria-labelledby="faq-title">
+    <div class="wrap split">
+      <div class="split-head">
+        <h2 id="faq-title">Antes de pedirla</h2>
+      </div>
+      <Faq items={faq} />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .val {
+    display: grid;
+    gap: var(--s-7);
+    align-items: start;
+  }
+  @media (min-width: 64rem) {
+    .val {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+      gap: var(--s-8);
+    }
+    .val-info {
+      position: sticky;
+      top: calc(var(--header-h) + 2rem);
+    }
+  }
+  .val-info {
+    display: grid;
+    gap: var(--s-6);
+  }
+  .val-h {
+    font-size: var(--step-2);
+  }
+  .prefer {
+    color: var(--fg-2);
+  }
+  .val-form {
+    padding: clamp(1rem, 3vw, 2.25rem);
+  }
+</style>

@@ -1,0 +1,17 @@
+---
+/** Sello: monograma MG de su logo dentro de un círculo limpio (sin el marco barroco). */
+import rawSello from '../assets/marca/sello.svg?raw';
+import rawMono from '../assets/marca/monograma.svg?raw';
+interface Props { class?: string; variant?: 'sello' | 'monograma'; decorative?: boolean }
+const { class: cls = '', variant = 'sello', decorative = true } = Astro.props;
+const raw = variant === 'sello' ? rawSello : rawMono;
+const svg = raw
+  .replace(/<title>.*?<\/title>/, '')
+  // quita el role y el aria-label del archivo, estén en el orden que estén; los pone el componente
+  .replace(/<svg\b[^>]*>/, (tag) => tag.replace(/\s(?:role|aria-label)="[^"]*"/g, ''))
+  .replace('<svg ', `<svg class="sello ${cls}" ${decorative ? 'aria-hidden="true"' : 'role="img" aria-label="Monograma de Mugaire"'} focusable="false" `);
+---
+<Fragment set:html={svg} />
+<style is:global>
+  .sello { display: block; width: 1em; height: 1em; }
+</style>

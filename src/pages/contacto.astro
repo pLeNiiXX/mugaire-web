@@ -1,0 +1,178 @@
+---
+import Base from '../layouts/Base.astro';
+import PlanoSituacion from '../components/PlanoSituacion.astro';
+import Formulario from '../components/Formulario.astro';
+import Icon from '../components/Icon.astro';
+import { business, hoursText, telHref, mailHref, waHref } from '../data/site';
+
+const path = '/contacto/';
+const title = 'Contacto y horario | Mugaire, inmobiliaria en Basauri';
+const description = 'Estamos en Antonio Fernández kalea 11 (Basauri), junto al metro de Ariz. Teléfono 944 04 48 92, de lunes a viernes de 9:00 a 13:30 y de 16:00 a 19:30.';
+---
+<Base title={title} description={description} path={path} pageType="ContactPage" crumbs={[{ name: 'Contacto', path }]}>
+  <section class="page-hero wrap" aria-labelledby="h1">
+    <h1 id="h1">Pásate, llama o escríbenos</h1>
+    <p class="lede">La oficina está en Arizgoiti, a un par de minutos a pie del metro de Ariz. Si prefieres, vamos nosotras a tu casa.</p>
+  </section>
+
+  <section class="section section--tight border-top" aria-label="Datos de contacto">
+    <div class="wrap contacto">
+      <div class="datos">
+        <a class="tel" href={telHref}><Icon name="phone" /> <span class="num">{business.phone}</span></a>
+        <dl class="datos-list">
+          <div>
+            <dt class="label">Oficina</dt>
+            <dd>{business.street}<br />{business.postalCode} {business.locality} ({business.neighborhood}), {business.region}</dd>
+          </div>
+          <div>
+            <dt class="label">Horario</dt>
+            <dd>
+              {hoursText.map((h) => <span class="h-row"><span>{h.days}</span><span class="num">{h.time}</span></span>)}
+              <span class="status" data-office-status><span class="dot" aria-hidden="true"></span><span data-office-text></span></span>
+            </dd>
+          </div>
+          <div>
+            <dt class="label">Email</dt>
+            <dd><a href={mailHref}>{business.email}</a></dd>
+          </div>
+          {waHref && (
+            <div>
+              <dt class="label">WhatsApp</dt>
+              <dd><a href={waHref} rel="noopener" target="_blank">Escríbenos por WhatsApp</a></dd>
+            </div>
+          )}
+          <div>
+            <dt class="label">Instagram</dt>
+            <dd><a href={business.instagram} rel="noopener" target="_blank">@mugairerealestate</a></dd>
+          </div>
+          <div>
+            <dt class="label">Idiomas</dt>
+            <dd>Castellano y euskera · <span lang="eu">Euskaraz ere bai</span></dd>
+          </div>
+        </dl>
+      </div>
+      <div class="mapa">
+        <PlanoSituacion />
+        <div class="llegar">
+          <h2 class="llegar-h">Cómo llegar</h2>
+          <ul>
+            <li><strong>En metro:</strong> estación de Ariz, salida Nagusia. Desde la boca, unos 150 metros.</li>
+            <li><strong>Con el móvil:</strong> abre la ubicación en Google Maps desde el enlace del plano y te lleva a la puerta.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section border-top" aria-labelledby="escribe">
+    <div class="wrap contacto-form">
+      <div class="split-head">
+        <h2 id="escribe">Escríbenos</h2>
+        <p>Te contestamos en horario de oficina. Si es para vender tu casa, quizá te interese pedir directamente una <a href="/valorar-vivienda/">valoración</a>.</p>
+      </div>
+      <div class="sheet form-box">
+        <Formulario kind="contacto" id="form-contacto" />
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .contacto {
+    display: grid;
+    gap: var(--s-7);
+    align-items: start;
+  }
+  @media (min-width: 64rem) {
+    .contacto {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+      gap: var(--s-8);
+    }
+  }
+  .tel {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    font-family: var(--sans);
+    font-size: clamp(2.2rem, 1.4rem + 2.4vw, 3.4rem);
+    line-height: 1;
+    white-space: nowrap;
+    text-decoration: none;
+    margin-bottom: var(--s-6);
+  }
+  .tel :global(.icon) {
+    width: 0.6em;
+    height: 0.6em;
+  }
+  .datos-list {
+    margin: 0;
+    border-top: var(--line) solid var(--rule-strong);
+  }
+  .datos-list > div {
+    display: grid;
+    gap: 0.3rem;
+    padding: var(--s-4) 0;
+    border-bottom: var(--line) solid var(--rule);
+  }
+  .datos-list dt {
+    color: var(--fg-3);
+  }
+  .datos-list dd {
+    margin: 0;
+  }
+  .h-row {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--s-4);
+    max-width: 24rem;
+  }
+  .status {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.4rem;
+    font-size: var(--step--1);
+  }
+  .status .dot {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    border: 1px solid var(--fg-3);
+  }
+  .status[data-open='true'] .dot {
+    background: var(--status);
+    border-color: var(--status);
+  }
+  .status[data-open='true'] [data-office-text] {
+    color: var(--status);
+    font-weight: 600;
+  }
+  .mapa {
+    display: grid;
+    gap: var(--s-5);
+  }
+  .llegar-h {
+    font-size: var(--step-2);
+    margin-bottom: var(--s-3);
+  }
+  .llegar ul {
+    padding-left: 1.1em;
+    display: grid;
+    gap: 0.4rem;
+    color: var(--fg-2);
+  }
+  .contacto-form {
+    display: grid;
+    gap: var(--s-7);
+    align-items: start;
+  }
+  @media (min-width: 64rem) {
+    .contacto-form {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+      gap: var(--s-8);
+    }
+  }
+  .form-box {
+    padding: clamp(1rem, 3vw, 2.25rem);
+  }
+</style>

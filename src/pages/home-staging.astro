@@ -1,0 +1,263 @@
+---
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Pantalla from '../components/Pantalla.astro';
+import Comparador from '../components/Comparador.astro';
+import Faq from '../components/Faq.astro';
+import CtaValoracion from '../components/CtaValoracion.astro';
+import Icon from '../components/Icon.astro';
+import salonMesa from '../assets/fotos/salon-mesa.jpg';
+import despejar from '../assets/propiedades/kalero/09.jpg';
+import ordenar from '../assets/propiedades/santutxu/07.jpg';
+import vestir from '../assets/propiedades/ariz/03.jpg';
+import santutxuSalon from '../assets/propiedades/santutxu/01.jpg';
+import { serviceNode, faqNode } from '../lib/seo';
+
+const path = '/home-staging/';
+const title = 'Home staging en Bilbao y Basauri | Mugaire';
+const description = 'Preparamos tu casa para venderla: despejar, ordenar, arreglar lo pequeño y vestirla lo justo. Home staging en Bilbao, Basauri y alrededores.';
+
+const propiedades = (await getCollection('propiedades')).sort((a, b) => a.data.order - b.data.order);
+
+const pasos = [
+  { t: 'Recorremos la casa contigo', d: 'Estancia por estancia, con una libreta. Vemos qué tiene de bueno cada una y qué la está escondiendo.' },
+  { t: 'Hacemos la lista', d: 'Lo que se queda, lo que se guarda y lo que se arregla. Por escrito, para que sepas qué pasará antes de empezar.' },
+  { t: 'Preparamos', d: 'Despejamos, reordenamos, arreglamos lo pequeño y añadimos lo que falta: textiles, luz, alguna planta, a veces un mueble.' },
+  { t: 'Fotografiamos y dibujamos', d: 'Con la casa lista y luz natural. Hacemos también el plano, porque el comprador lo entiende todo mejor con él delante.' },
+];
+
+const gestos = [
+  { t: 'Despejar', d: 'Fotos de familia, muebles de más, lo que tapa la luz o el paso. El comprador tiene que ver la casa, no tu vida en ella.', img: despejar, alt: 'Dormitorio despejado con cama vestida en tonos claros y escritorio junto a la ventana' },
+  { t: 'Ordenar', d: 'Cada estancia con un uso claro y cada mueble en su sitio, para que se entienda de un vistazo cuánto espacio hay.', img: ordenar, alt: 'Salón ordenado con sofá, mesa de centro de madera y lámpara de pie' },
+  { t: 'Vestir', d: 'Lino, madera, una rama, la mesa puesta. Lo justo para que quien entra se imagine viviendo ahí, y ni un objeto más.', img: vestir, alt: 'Mesa de comedor puesta con vajilla, servilletas y un jarrón de flores' },
+];
+
+const faq = [
+  { q: '¿Qué es el home staging?', a: 'Es preparar una vivienda para venderla o alquilarla: despejarla, ordenarla, arreglar lo pequeño y vestirla lo justo para que el comprador se imagine viviendo en ella. No es decorar a tu gusto, sino al de quien va a comprar.' },
+  { q: '¿Cuánto cuesta el home staging?', a: 'Depende de la casa: de cuánto hay que despejar, de si hace falta traer textiles o algún mueble y de los pequeños arreglos. Te damos el presupuesto por escrito después de verla, antes de empezar nada.' },
+  { q: '¿Cuánto se tarda en preparar una casa?', a: 'Depende de su estado. En una casa habitada y en buen estado suele ser cuestión de días, no de semanas. El día de la visita te decimos cuándo podrían estar las fotos.' },
+  { q: '¿Tengo que sacar mis muebles?', a: 'No necesariamente. Muchas veces trabajamos con lo que ya tienes: se reordena, se guarda lo que sobra y se añade lo que falta.' },
+  { q: '¿Y si la casa necesita una reforma?', a: 'Te diremos qué merece la pena arreglar antes de vender y qué no. Lo que quede por hacer se cuenta en el anuncio y queda por escrito en el contrato.' },
+  { q: '¿En qué se diferencia del interiorismo?', a: 'El interiorismo diseña una casa para quien va a vivir en ella. El home staging la prepara para quien la va a comprar: neutral, despejada y fácil de imaginar como propia.' },
+  { q: '¿Trabajáis fuera de Basauri?', a: 'Sí: en Bilbao y en los municipios de alrededor, como Etxebarri, Galdakao, Arrigorriaga o Zaratamo.' },
+];
+---
+<Base
+  title={title}
+  description={description}
+  path={path}
+  crumbs={[{ name: 'Home staging', path }]}
+  ogImage="/og/home-staging.jpg"
+  schema={[
+    serviceNode({ path, name: 'Home staging para vender tu casa', serviceType: 'Home staging', description }),
+    faqNode(path, faq),
+  ]}
+>
+  <Pantalla
+    src={salonMesa}
+    alt="Salón preparado con mesa redonda vestida de lino blanco, ramas de eucalipto, sofá blanco y alfombra de yute"
+    labelledby="h1"
+    position="40% 55%"
+  >
+    <Fragment slot="creditos">Salón y comedor<span class="sep" aria-hidden="true">·</span>Preparado por Mugaire</Fragment>
+    <h1 id="h1">Home staging en Bilbao y Basauri</h1>
+    <div class="pantalla-lado">
+      <p class="lede">
+        Preparar una casa para venderla es quitar lo que sobra, ordenar lo que queda y vestirla lo justo para que quien la vea se imagine viviendo en ella. Nosotras lo hacemos como parte de la venta, de principio a fin.
+      </p>
+      <div class="acciones">
+        <a class="btn" href="/valorar-vivienda/">Quiero preparar mi casa <Icon name="arrow" class="arrow" /></a>
+        <a class="btn btn--line" href="#antes-despues">Ver el antes y el después</a>
+      </div>
+    </div>
+  </Pantalla>
+
+  <section class="section section--tight" aria-labelledby="por-que">
+    <div class="wrap split">
+      <div class="split-head">
+        <h2 id="por-que">Por qué funciona</h2>
+      </div>
+      <div class="prose">
+        <p>Quien busca casa decide la primera visita desde el móvil, pasando fotos. Una casa despejada y con luz se entiende en una foto; una casa llena de la vida de otra familia, no.</p>
+        <p>En la visita pasa lo mismo. El comprador tiene que verse a sí mismo en el salón, no a ti. Por eso preparamos la casa antes de las fotos: para que la primera impresión, la del móvil y la de la puerta, juegue a tu favor.</p>
+        <h3>¿Y cuánto sube el precio?</h3>
+        <p>
+          Nadie puede prometerte un porcentaje, y nosotras no lo haremos. En España no hay estudios fiables. En Estados Unidos, la asociación de agentes inmobiliarios preguntó en 2025 a sus miembros: el 49 % de los agentes de vendedores percibió que la casa preparada estuvo menos tiempo a la venta, y el 30 % no vio ningún efecto en el precio. Son percepciones de agentes y de otro mercado, no ventas medidas
+          (<a href="https://www.nar.realtor/press-releases/nar-report-reveals-home-staging-boosts-sale-prices-and-reduces-time-on-market" rel="noopener" target="_blank">NAR, 2025</a>).
+        </p>
+        <p>Lo que sí podemos hacer es enseñarte la diferencia en tu propia casa, con las fotos del antes y del después.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section border-top" aria-labelledby="como">
+    <div class="wrap split">
+      <div class="split-head sticky-col">
+        <h2 id="como">Cómo lo hacemos</h2>
+        <p>Cuatro pasos, siempre con la misma persona.</p>
+      </div>
+      <ol class="rule-list rule-list--2" role="list">
+        {pasos.map((p, i) => (
+          <li>
+            <span class="n num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <div>
+              <h3>{p.t}</h3>
+              <p>{p.d}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section--lino" aria-labelledby="gestos">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="gestos">Tres gestos que se ven en las fotos</h2>
+        <p>Son fotos de casas que tenemos ahora a la venta.</p>
+      </div>
+      <ul class="gestos-grid">
+        {gestos.map((g) => (
+          <li>
+            <figure>
+              <div class="g-img obturador">
+                <Image src={g.img} alt={g.alt} widths={[400, 640, 900]} sizes="(min-width: 64rem) 30vw, 100vw" />
+              </div>
+              <figcaption>
+                <h3>{g.t}</h3>
+                <p>{g.d}</p>
+              </figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--sala" id="antes-despues" aria-labelledby="ad-title">
+    <div class="wrap split split--wide-left ad-split">
+      <div class="split-head">
+        <h2 id="ad-title">El antes y el después, en la misma foto</h2>
+        <p>Cada estancia se fotografía dos veces desde el mismo sitio: antes de tocar nada y cuando está lista. Así ves exactamente qué ha cambiado, sin trucos de encuadre.</p>
+        <p>Estamos reuniendo las fotos del antes de nuestras últimas casas para publicarlas aquí.</p>
+      </div>
+      <div class="ad-compare">
+      <Comparador
+        id="cmp-santutxu"
+        after={santutxuSalon}
+        afterAlt="Salón del piso de Santutxu preparado para la venta, con sofá, lámpara de trípode y alfombra clara"
+        room="Salón · Santutxu"
+        caption="Arrastra el tirador o usa las flechas del teclado para comparar."
+      />
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight border-top" aria-labelledby="no-hace">
+    <div class="wrap split">
+      <div class="split-head">
+        <h2 id="no-hace">Lo que el home staging no hace</h2>
+      </div>
+      <ul class="rule-list rule-list--2" role="list">
+        <li><h3>No esconde</h3><p>Si hay humedad, una instalación antigua o un suelo por cambiar, se dice. Lo que necesita obra se cuenta en el anuncio y queda por escrito en el contrato.</p></li>
+        <li><h3>No sustituye una reforma</h3><p>La hace más fácil de imaginar. Si merece la pena reformar antes de vender, te lo diremos; si no, también.</p></li>
+        <li><h3>No es decorar a tu gusto</h3><p>Es preparar la casa para el gusto de quien la va a comprar: neutra, despejada, con luz.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--sala" aria-labelledby="casas">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="casas">Casas que ahora enseñamos así</h2>
+      </div>
+      <ul class="casas">
+        {propiedades.map((p) => (
+          <li>
+            <a href={`/propiedades/${p.id}/`}>
+              <div class="c-img obturador">
+                <Image src={p.data.cover} alt={p.data.gallery[0]?.alt ?? p.data.title} widths={[360, 560, 800]} sizes="(min-width: 64rem) 23vw, 46vw" />
+              </div>
+              <span class="label">{p.data.neighborhood}, {p.data.locality}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section border-top" aria-labelledby="faq-title">
+    <div class="wrap split">
+      <div class="split-head">
+        <h2 id="faq-title">Preguntas sobre el home staging</h2>
+      </div>
+      <Faq items={faq} />
+    </div>
+  </section>
+
+  <CtaValoracion title="¿Preparamos la tuya?" text="Ven a vernos o déjanos tus datos: visitamos la casa, te decimos qué haríamos y cuánto podría valer una vez preparada." />
+</Base>
+
+<style>
+  .gestos-grid {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: var(--s-6);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  }
+  .gestos-grid figure {
+    display: grid;
+    gap: var(--s-4);
+  }
+  .g-img {
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: var(--bg-2);
+  }
+  .g-img :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .gestos-grid h3 {
+    font-size: var(--step-2);
+    margin-bottom: 0.3rem;
+  }
+  .gestos-grid p {
+    color: var(--fg-2);
+  }
+  @media (min-width: 64rem) {
+    .ad-compare {
+      order: -1;
+    }
+  }
+  .casas {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: var(--s-4);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  }
+  .casas a {
+    display: grid;
+    gap: 0.6rem;
+    text-decoration: none;
+  }
+  .c-img {
+    aspect-ratio: 1;
+    overflow: hidden;
+  }
+  .c-img :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.8s var(--ease-out);
+  }
+  .casas a:hover :global(img) {
+    transform: scale(1.03);
+  }
+</style>
